@@ -93,3 +93,27 @@ test("the opening shows illustrations and effects without inspection", async ({ 
   await expect(page.locator(".hand .copy").nth(1)).toContainText("Standard attack");
   await expect(page.locator(".hand .copy").nth(3)).toContainText("Prepared");
 });
+
+test("all paintings load with editable labels and no printed card scans", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".played .rank")).toHaveText("4");
+  await page.getByRole("button", { name: "Card gallery" }).click();
+  const gallery = page.getByRole("combobox");
+  const options = await gallery
+    .locator("option")
+    .evaluateAll((els) => els.map((el) => (el as HTMLOptionElement).value));
+  expect(new Set(options).size).toBe(54);
+  const sources = new Set<string>();
+  for (const id of options) {
+    await gallery.selectOption(id);
+    const img = page.locator("dialog img");
+    await expect(img).toHaveAttribute("src", "./reference/" + id.slice(0, -2) + "-art.webp");
+    await img.evaluate((el) => (el as HTMLImageElement).decode());
+    sources.add((await img.getAttribute("src"))!);
+    await expect(page.locator("dialog h3")).not.toBeEmpty();
+    await expect(page.locator("dialog [aria-live] p")).not.toBeEmpty();
+  }
+  expect(sources.size).toBe(54);
+  await page.getByLabel("Next painting").click();
+  await expect(gallery).toHaveValue(options[0]);
+});
