@@ -11,7 +11,7 @@ test("WebGL table deals, inspects art and restores a saved opening", async ({ pa
   await click("Close");
   await click("Inspect Red 4");
   await expect
-    .poll(() => page.locator("img").evaluate((img) => (img as HTMLImageElement).naturalWidth))
+    .poll(() => page.locator("dialog img").evaluate((img) => (img as HTMLImageElement).naturalWidth))
     .toBeGreaterThan(0);
   await click("Close");
   for (let n = 1; n <= 4; n++) {
@@ -58,8 +58,38 @@ test("mobile and reduced motion work without WebGL", async ({ page }) => {
   await page.getByLabel("Performance").click();
   await expect(page.getByText("Canvas 2D")).toBeVisible();
   await page.keyboard.press("Escape");
-  for (const card of await page.locator(".hit").all())
-    await expect(card).toBeInViewport({ ratio: 0.97 });
+  await expect(page.locator(".played .copy")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".hand .copy").first()).toBeInViewport({ ratio: 1 });
+  await page.getByRole("button", { name: "Next card" }).click();
+  await expect(page.locator(".hand .copy").nth(2)).toBeInViewport({ ratio: 1 });
+  for (const card of await page.locator(".hand .hit").all()) {
+    await card.scrollIntoViewIfNeeded();
+    await expect(card.locator(".copy")).toBeInViewport({ ratio: 1 });
+  }
   await page.locator(".hit").last().click();
   await expect(page.getByRole("dialog")).toBeVisible();
+});
+
+test("the opening shows illustrations and effects without inspection", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await expect(page.locator(".hit")).toHaveCount(8);
+  await expect(page.locator(".played .copy")).toContainText("For Me Alone");
+  await expect(page.locator(".hand .copy").nth(1)).toContainText("Second Wind");
+  await page
+    .locator(".hit img")
+    .evaluateAll((imgs) => Promise.all(imgs.map((i) => (i as HTMLImageElement).decode())));
+  for (const card of await page.locator(".hit").all()) {
+    await expect(card.locator("img")).toBeInViewport({ ratio: 1 });
+    await expect(card.locator(".copy")).toBeInViewport({ ratio: 1 });
+    expect(
+      await card.evaluate(
+        (el) => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1,
+      ),
+    ).toBe(true);
+  }
+  await page.getByRole("button", { name: "Choose class" }).click();
+  await page.getByRole("button", { name: /Scout/ }).click();
+  await expect(page.locator(".hand .copy").nth(1)).toContainText("Standard attack");
+  await expect(page.locator(".hand .copy").nth(3)).toContainText("Prepared");
 });
