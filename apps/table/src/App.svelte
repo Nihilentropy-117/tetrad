@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Card from "./Card.svelte";
   import { onMount } from "svelte";
   import { CLASSES, type PlayerView, type ClassId } from "@tetrad/engine";
   import { face, title } from "./face";
@@ -6,6 +7,24 @@
   import type { Command, Response } from "./session";
 
   let host: HTMLDivElement;
+  let hand: HTMLDivElement;
+  let dealId = 0;
+  let previous = false,
+    next = false;
+  $: if (view) requestAnimationFrame(scrollState);
+  function scrollState() {
+    if (!hand) return;
+    previous = hand.scrollLeft > 1;
+    next = hand.scrollWidth - hand.clientWidth - hand.scrollLeft > 1;
+  }
+  function step(direction: number) {
+    const first = hand.querySelector("button");
+    if (first) hand.scrollBy({ left: direction * (first.offsetWidth + 12) });
+  }
+  function inspect(id: string) {
+    inspected = id;
+    open("inspect");
+  }
   let modal: HTMLDialogElement;
   let input: HTMLInputElement;
   let worker: Worker;
@@ -18,7 +37,7 @@
   let count = 0,
     elapsed = 0;
   let panel: "deal" | "inspect" | "class" | "session" | "stats" = "deal";
-  let stats = { renderer: "", fps: 0, textures: 0 };
+  let stats = { renderer: "", fps: 0 };
   $: me = view?.players.find((p) => p.id === view?.you);
   function send(cmd: Command) {
     error = "";
@@ -50,7 +69,11 @@
     seed = data.seed;
     count = data.count;
     elapsed = data.elapsed;
-    board?.update(view, animate);
+    if (animate) {
+      dealId++;
+      board?.deal();
+      hand.scrollLeft = 0;
+    }
     modal.close();
   }
   async function load() {
@@ -77,10 +100,9 @@
     worker.onerror = () => {
       error = "Engine worker failed to start";
     };
-    stage(host, (id) => {
-      inspected = id;
-      open("inspect");
-    })
+    const sizeObserver = new ResizeObserver(scrollState);
+    sizeObserver.observe(hand);
+    stage(host)
       .then((result) => {
         if (gone) {
           result.destroy();
@@ -94,6 +116,7 @@
       });
     return () => {
       gone = true;
+      sizeObserver.disconnect();
       worker.terminate();
       board?.destroy();
     };
@@ -120,11 +143,11 @@
         <svg viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3Z M3 11h18" /></svg>
       </button>
     </nav>
+    <section class="caption">
+      <div class="kicker">Free for all · 4 seats</div>
+      <h2>{count === 4 ? "Classes revealed" : "Opening deal"}</h2>
+    </section>
   </header>
-  <section class="caption">
-    <div class="kicker">Free for all · 4 seats</div>
-    <h2>{count === 4 ? "Classes revealed" : "Opening deal"}</h2>
-  </section>
   <div class="play">
     <svg class="seal" viewBox="-400 -400 800 800" aria-hidden="true">
       {#each [251, 263, 306, 312, 365, 374] as r}<circle {r} />{/each}
@@ -136,10 +159,34 @@
       {/each}
       {#each Array(120) as _, i}<path transform={"rotate(" + i * 3 + ")"} d="M0 -247V-238" />{/each}
     </svg>
-    <div class="stage" bind:this={host}></div>
-    {#if view}
-      <div class="labels"><span>Deck · {view.drawPileCount}</span><span>Field</span></div>
-    {:else}<div class="loading">Dealing…</div>{/if}
+    <div class="field">
+      <div class="stack">
+        <div class="small">Deck · {view?.drawPileCount ?? "…"}</div>
+        <div class="stage" bind:this={host}></div>
+      </div>
+      <div class="played">
+        <div class="small">Field</div>
+        {#if view?.topCard}
+          <Card id={view.topCard} {inspect} />
+        {/if}
+      </div>
+    </div>
+    <div class="hand-title">
+      <span class="small">{me?.name ?? "Dealing"} · {me?.hand?.length ?? 0} cards</span>
+      {#if previous || next}
+        <button aria-label="Previous card" disabled={!previous} onclick={() => step(-1)}>‹</button>
+        <button aria-label="Next card" disabled={!next} onclick={() => step(1)}>›</button>
+      {/if}
+    </div>
+    <div class="hand" bind:this={hand} onscroll={scrollState}>
+      {#key dealId}
+        {#each me?.hand ?? [] as id, i (id)}
+          <div class="slot" style:animation-delay={i * 40 + "ms"}>
+            <Card {id} selected={me?.classId} {inspect} />
+          </div>
+        {/each}
+      {/key}
+    </div>
   </div>
   <footer>
     <div class="seats">
@@ -203,7 +250,7 @@
   {:else if panel === "stats"}
     <h2>Performance</h2>
     <p>{stats.renderer}</p>
-    <p>{stats.fps || "—"} FPS during deal · {stats.textures} cached faces</p>
+    <p>{stats.fps || "—"} FPS during deal</p>
     <p>Last engine update · {elapsed.toFixed(2)} ms</p>
     <p>Rendering pauses when the table is still.</p>
   {:else if panel === "deal"}

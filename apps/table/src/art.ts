@@ -1,30 +1,11 @@
-import { face } from "./face";
-
-const colors: Record<string, [string, string, string]> = {
-  red: ["#d65342", "#922036", "#330e1b"],
-  blue: ["#388fc8", "#194b8d", "#091633"],
-  green: ["#36aa87", "#116552", "#032927"],
-  yellow: ["#efb037", "#ae6110", "#4e260b"],
-  wild: ["#af7cde", "#6b3886", "#241734"],
-  back: ["#256066", "#143c45", "#06151f"],
-};
-const ranks: Record<string, string> = {
-  rally: "+2",
-  stun: "⊘",
-  counter: "⇄",
-  advantage: "A",
-  inspiration: "+4",
-};
-
-// Paint once per distinct face. Both renderers share the same artwork.
-export function paint(id: string) {
+// Face-up artwork lives in the DOM alongside the card text.
+export function paintBack() {
   const canvas = document.createElement("canvas");
   canvas.width = 400;
   canvas.height = 560;
   const g = canvas.getContext("2d")!;
   g.translate(200, 280);
-  const [color, key] = id === "back" ? ["back", ""] : face(id).split("-");
-  const [light, mid, dark] = colors[color];
+  const [light, mid, dark] = ["#256066", "#143c45", "#06151f"];
   const gold = g.createLinearGradient(-130, -260, 100, 280);
   ["#a66b30", "#ffeab2", "#bc843f", "#fff1b6", "#ca9a54"].forEach((v, i) => gold.addColorStop(i / 4, v));
   function box(inset: number, fill: CanvasGradient | string) {
@@ -94,35 +75,15 @@ export function paint(id: string) {
   g.shadowColor = "#140e11";
   g.shadowBlur = 6;
   g.shadowOffsetY = 5;
-  if (color === "back") {
-    for (let i = 0; i < 8; i++) {
-      g.rotate(Math.PI / 4);
-      path("M0 -117 L30 -44 L0 -16 L-30 -44Z", gold, 2);
-      path("M0 -110 L18 -49 L0 -23Z", gold);
-    }
-    g.save();
-    g.scale(2, 2);
-    path(star, "#fff0b7");
-    g.restore();
-  } else {
-    const rank = ranks[key] ?? key;
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    g.fillStyle = "#fff0c2";
-    const font = (size: number) =>
-      "600 " + size + "px " + (key === "counter" || key === "stun" ? "serif" : "Cinzel, serif");
-    g.font = font(rank.length > 1 ? 135 : 186);
-    g.fillText(rank, 0, 10, 213);
-    g.shadowBlur = 0;
-    g.shadowOffsetY = 0;
-    for (let i = 0; i < 2; i++) {
-      g.font = font(50);
-      g.fillText(rank, -141, -219, 66);
-      g.rotate(Math.PI);
-    }
-    g.font = "500 20px Inter";
-    g.letterSpacing = "3px";
-    g.fillText((ranks[key] ? key : key === "0" ? "Tetrad" : color).toUpperCase(), 0, 189, 210);
+
+  for (let i = 0; i < 8; i++) {
+    g.rotate(Math.PI / 4);
+    path("M0 -117 L30 -44 L0 -16 L-30 -44Z", gold, 2);
+    path("M0 -110 L18 -49 L0 -23Z", gold);
   }
+  g.save();
+  g.scale(2, 2);
+  path(star, "#fff0b7");
+  g.restore();
   return canvas;
 }

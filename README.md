@@ -4,6 +4,8 @@ UNO-style color/number matching meets class-based dice combat. 2–8 players by
 the rules, up to 4 over the network. **`DESIGN.md` is the rules canon** — it
 contains every designer ruling; the original docx is ambiguous without it.
 
+[Browser roadmap and milestone tests](ROADMAP.md)
+
 ## Browser table · Phase 1
 
 The new Svelte/PixiJS workspace runs the opening locally in a module worker.
@@ -22,7 +24,13 @@ Open the Vite URL (normally http://localhost:5173). The preview uses four
 free-for-all seats with seat 4 as dealer. Pick a class, switch seats with
 the numbered buttons and repeat. After the fourth pick, **View classes**
 shows all four choices. The preview stops there, before any dealer color
-decision or combat. Inspect a card to see its original print artwork.
+decision or combat.
+
+The hand and field show the original illustrations and live rules text.
+Before selection, cards with a single associated class preview its ability.
+Once you choose, your hand shows your own class effects. The opening field
+remains a reference. Swipe or use the arrow buttons on narrow screens.
+Select a card to see the complete original print.
 Those scans use older terminology, including Exceed for Inspiration.
 
 - **New deal** accepts a seed or generates one. The initial seed is SABLE.
@@ -30,8 +38,8 @@ Those scans use older terminology, including Exceed for Inspiration.
 - The folder saves or restores a versioned JSON opening (seed, config and
   class choices). This local inspector lets one person view every seat.
   Anyone with the file can recreate the hands. Never send it as a peer view.
-- The pulse icon reports the renderer, last worker processing time, cached
-  faces and sampled deal FPS. The renderer sleeps between changes and
+- The pulse icon reports the renderer, last worker processing time and
+  sampled deck animation FPS. The renderer sleeps between changes and
   honors reduced motion. Canvas 2D covers devices without WebGL 2.
 
 ### Build and test
@@ -45,10 +53,9 @@ docker compose -f compose.table.yml up --build  # standalone on http://localhost
 
 Serve the static output over HTTP so the browser can load module workers.
 Set TABLE_PORT to override the Docker host port. The table requires no API
-keys or running match server. The dev and build commands prepare 54 WebP
+keys or running match server. The dev and build commands prepare 54 illustrations and their full WebP
 references from the repository's move art, skipping duplicates. Rerun
-`npm run assets -w @tetrad/table` after editing source art. Generated faces,
-the table seal and card backs are drawn locally. Cinzel and Inter ship with
+`npm run assets -w @tetrad/table` after editing source art. The table seal and card backs are drawn locally. Cinzel and Inter ship with
 their OFL licenses in the build's reference directory.
 
 ## Layout
