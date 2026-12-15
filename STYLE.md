@@ -1,6 +1,6 @@
 # Tetrad style guide
 
-**A player should be able to read the field, compare cards and choose an action at normal browser zoom.** Keep the original illustrations. Set the effect as live text. Give the table the weight of a physical game with deep green felt, thin brass edges and a restrained celestial motif.
+**A player should be able to read the field, compare cards and choose an action at normal browser zoom.** Keep illustrations separate from typography. Set the effect as live text. Give the table the weight of a physical game with deep green felt, thin brass edges and a restrained celestial motif.
 
 This is the reference for `apps/table`. The opening below is implemented. Sections marked **planned** describe work for later phases. The Expo client is a useful interaction reference. Keep its existing matches working while building the illustrated table.
 
@@ -10,7 +10,7 @@ This is the reference for `apps/table`. The opening below is implemented. Sectio
 
 1. Show the card's color and rank or type, artwork, relevant ability name and complete effect together. A player should never need to zoom, hover, long-press or open a dialog to learn the effect.
 2. Keep hand cards upright, separate and in stable order. An earlier rotated fan covered the text and broke the thin gold borders into visible steps. Preserve the straight edges during dealing and focus changes.
-3. The original number, emblem and painted color belong together. Never substitute a generic procedural numeral for these illustrations. The decorative card back has its own design.
+3. Use the hand-painted fantasy scenes as text-free illustrations. Draw the rank badge, suit, class, ability and rules with HTML and CSS. Never bake lettering or numerals into artwork. The decorative card back has its own design.
 4. Keep the field and the viewer's hand visually distinct. A Red 4 on the opening field shows the Knight reference. It does not mean anyone just cast For Me Alone.
 5. Give the player time to read. Reduce decoration before reducing text size. Let long effects wrap. Allow vertical page growth and horizontal hand navigation.
 6. Use one strong primary action. Keep secondary controls within reach and show their purpose through labels or accessible names. Every visible control should work.
@@ -24,7 +24,7 @@ This is the reference for `apps/table`. The opening below is implemented. Sectio
 | Card meaning | [face.ts](apps/table/src/face.ts) and [abilityText.ts](packages/engine/src/abilityText.ts) | Map a physical ID to its illustration and class-aware description |
 | Card back | [art.ts](apps/table/src/art.ts) | Draw the gold frame, guilloché, compass and stars once on a 400 × 560 backing canvas |
 | Deck | [stage.ts](apps/table/src/stage.ts) and [gpu.ts](apps/table/src/gpu.ts) | Draw four offset backs from one texture. Animate briefly, then idle. |
-| Source processing | [assets.ts](apps/table/scripts/assets.ts) | Generate the art crop, historical card and local license files |
+| Source processing | [assets.ts](apps/table/scripts/assets.ts) | Validate and copy the paintings and local license files |
 
 Keep semantic UI in Svelte. Use GPU layers for art, light and motion that benefit from them. A missed frame must never change an attack, hide a decision or advance the turn.
 
@@ -86,28 +86,21 @@ A hand card reads from top to bottom. Place identity above the complete illustra
 | Own hand after selection | Use the viewer's class and the engine's `abilityKeyFor` result. A Blue 1 shows Life Drain to a Warlock and a standard attack to a Scout. |
 | Opening field | Show the original reference independent of the viewing seat. No ability, attack or punitive draw fires. |
 | Played field, planned | Use the acting player's resolved context, including copied abilities and declared colors. Preserve printed identity and label any changed field color. |
-| Inspection | Show the complete historical print and explain that its text may differ. Keep inspection available when a card cannot be played. |
+| Inspection | Show a larger painting with the same class-aware HTML description. The book button browses the full deck independent of the current class. Keep inspection available when a card cannot be played. |
 | Hidden card, planned | Show a common back and permitted count only. Omit private labels, alternate text, URLs and tooltips from other players' views. |
 
 Match eligibility and actual effects can differ. A status may lock a matching card, suppress an ability or redirect a target. The hand gives a description. Legal actions and outcomes come from the engine. For special cards with a class effect, review both the shared behavior and the class replacement before changing copy.
 
 ## Asset preparation
 
-The canonical source directory is `Art/Card Art - Moves/`. Class prints live in `Art/Card Art - Classes/`. The existing Expo asset map has its own literal imports. A new browser asset does not update that map automatically.
+The browser uses [54 text-free paintings](Art/Illustrations) in WebP format. The original move and class prints remain archived under Art. The Expo client has its own assets.
 
-1. Keep the source PNG at 825 × 1125 for the current move-card pipeline. Preserve the complete original. The generator ignores names containing ` - Copy` and rejects missing, ambiguous or incorrectly sized originals.
-2. Build the standard deck and strip only the final physical-copy suffix for image lookup. `blue-1-a` and `blue-1-b` share the face `blue-1`. Use the full ID for selection, keyed rendering, locks and transfers.
-3. Numbered sources begin with rank and color. Zero uses Tetrad plus color. Stun, Counter and Rally use type plus color. The wild sources are Advantage and Exceed.
-4. Run `npm run assets -w @tetrad/table`. It recreates `apps/table/public/reference/`. Never put hand-edited files in this directory. Dev and build also run the generator.
-5. Expect 54 unique faces for 108 physical cards. Each produces a 480 px wide `-art.webp` at quality 92 and a 660 px wide full `.webp` at quality 90. Font licenses ship alongside them.
-6. Check the outermost strokes of numbers, emblems, wild quadrants, Rally flags and Ultimate lettering. Avoid cropping a number to fill an arbitrary box. Preserve proportions with `object-fit: contain`.
-
-| Extraction in source pixels | Left | Top | Width | Height |
-| --- | ---: | ---: | ---: | ---: |
-| Numbered 1–9, Stun, Counter, Rally | 47 | 119 | 731 | 697 |
-| Zero and both wild types | 47 | 113 | 731 | 795 |
-
-If new masters change the framing, update and test the crop deliberately. Keep original art and legible labels available before adding foil or alternate skins. Record creator, source, license, modifications and credit requirements for every external asset. Package required notices locally. No runtime dependency on an art CDN.
+1. Keep each image square, at least 400 px per side, with a strong central silhouette. Preserve breathing room for the upper-left rank badge and narrow hand layouts. The current set is 406 × 406. Use richly lit fantasy paintings with distinct suit colors, matching characters and a bold focal point. Keep borders, letters, digits, labels and rules out of the image.
+2. Name the file by face. Both physical copies of Blue 1 use `blue-1.webp`. Zero uses `blue-0.webp`. The wild keys are `wild-advantage` and `wild-inspiration`. Keep physical IDs for gameplay, selection, locks and transfers.
+3. Replace a single file in `Art/Illustrations/` and run `npm run assets -w @tetrad/table`. The generator validates every standard deck key and copies the image without recompression to `apps/table/public/reference/<face>-art.webp`. That directory is regenerated. It also contains local font licenses.
+4. Edit shared ability names and effects in `packages/engine/src/abilityText.ts`, common card descriptions in `apps/table/src/face.ts` and the rank badge in `Card.svelte`. Copy edits do not require new images. Actual rules live in the engine.
+5. Open the book in the header. Check all 54 illustrations with the selector or arrow controls. Check a real deal at desktop and phone widths. Selecting an in-hand card should retain the player's class-specific interpretation. Opening field and gallery cards use neutral previews.
+6. These original AI-generated game illustrations were prepared for Tetrad as six sets of nine, separated into individual paintings and encoded as WebP. Future external assets need creator, source, license, modifications and credit information. Package required notices locally. No runtime dependency on an art CDN.
 
 ## Layout and controls
 

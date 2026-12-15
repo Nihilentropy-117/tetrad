@@ -15,7 +15,7 @@ Baseline reviewed at `76706f8` on main, after the first three browser pull reque
 ## Product commitments
 
 - One to four human players in a browser. One person can play against local computer opponents. Preserve engine support for 2–8 seats. Support free-for-all and four-seat teams.
-- Aim for a beautiful, responsive physical tabletop. The player's own art and readable in-place card text define its identity. Keep cards upright, legible and separate. Support touch and keyboard. All essential information must survive reduced motion and disabled effects.
+- Aim for a beautiful, responsive physical tabletop. The 54 text-free paintings and readable in-place card text define its identity. Never generate labels, ranks or rules into the artwork. Keep cards upright, legible and separate. Support touch and keyboard. All essential information must survive reduced motion and disabled effects.
 - No mandatory account, application backend, LLM, external asset host or API key. Keep a static deployment path. Offline installation and peer discovery are separate problems.
 - Local authority first. Online games use a trusted peer host, filtered views, optional signaling and manual connection exchange. TURN can relay traffic when direct connectivity fails. Preserve the existing WebSocket mode independently.
 - One deterministic TypeScript rules implementation. No duplicated combat rules in Svelte, animation code, servers or bots. Keep the engine free of framework, clock, network and browser dependencies.
@@ -27,6 +27,7 @@ Baseline reviewed at `76706f8` on main, after the first three browser pull reque
 - [x] [PR 5](https://github.com/Nihilentropy-117/tetrad/pull/5) added the table workspace, seeded opening, worker boundary, four seats, eight class choices, simultaneous reveal, v1 files, rendering diagnostics, standalone Compose build and browser tests.
 - [x] [PR 6](https://github.com/Nihilentropy-117/tetrad/pull/6) upgraded Expo, React Native, React, Vitest, sharp and ws. Preserved the real-socket dealer decision test. The root install and audit were clean at that checkpoint. Recheck after any dependency change.
 - [x] [PR 7](https://github.com/Nihilentropy-117/tetrad/pull/7) extracted 54 original illustrations, shared class copy between clients, added readable native text, removed the angled overlapping fan, enabled deck mipmaps and added narrow-screen hand navigation.
+- [x] The browser uses separate paintings, HTML rank badges, editable ability text and a full-deck gallery. The original printed files remain archived.
 - [x] Existing engine owns 108 physical cards, class definitions, RNG, serializable resolution operations, action validation, redaction and rule tests. Existing WebSocket server supports rooms, reconnect, deadlines and JSONL logging. Existing Expo client plays full games.
 - [x] Baseline verification on Node 24 includes 55 engine, 9 server, 6 headless table and 3 Chromium tests, workspace type checks, the production table build and Expo web export. Test counts describe this revision only.
 - [ ] Still unverified at this checkpoint — Docker launches in the current environment, native iOS/Android packages, real-device performance, Firefox and Safari parity. Keep these claims separate from Chromium emulation.

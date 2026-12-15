@@ -15,7 +15,14 @@
   <span class="identity">
     {info.label}{#if info.actor}<span>{info.actor}</span>{/if}
   </span>
-  <span class="illustration"><img src={"./reference/" + face(id) + "-art.webp"} alt="" /></span>
+  <span class="illustration">
+    <img src={"./reference/" + face(id) + "-art.webp"} alt="" />{#if info.rank !== null}<span
+        aria-hidden="true"
+        class="rank"
+      >
+        {info.rank}
+      </span>{/if}
+  </span>
   <span class="copy" id={"rules-" + id}>
     <strong>{info.name}</strong>
     <span>{info.text}</span>
@@ -73,7 +80,28 @@
   .identity span {
     color: #fff0cc;
   }
+  .rank {
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    display: grid;
+    place-items: center;
+    min-width: 32px;
+    height: 37px;
+    padding: 0 4px;
+    background: linear-gradient(var(--ground), #081215);
+    border: 1px solid #ebcf98;
+    border-radius: 4px 4px 14px 14px;
+    box-shadow:
+      0 2px 6px #0009,
+      inset 0 0 0 2px #070c12aa;
+    font:
+      bold 26px/1 Georgia,
+      serif;
+    color: #fff0cc;
+  }
   .illustration {
+    position: relative;
     display: grid;
     place-items: center;
     background: #050c0c66;
@@ -82,7 +110,7 @@
   img {
     width: 100%;
     height: var(--art-height);
-    object-fit: contain;
+    object-fit: cover;
     display: block;
   }
   .copy {
@@ -114,8 +142,10 @@
     background: transparent;
   }
   :global(.played) img {
-    height: auto;
-    max-height: 224px;
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: contain;
   }
   :global(.played) .identity {
     margin: 8px 10px 0;
@@ -133,6 +163,13 @@
   }
 
   @media (max-width: 620px) {
+    :global(.played) .rank {
+      font-size: 19px;
+      height: 27px;
+      min-width: 24px;
+      left: 2px;
+      top: 2px;
+    }
     :global(.played) .hit {
       grid-template-columns: 37% 1fr;
       min-height: 153px;

@@ -1,11 +1,13 @@
 <script lang="ts">
   import Card from "./Card.svelte";
   import { onMount } from "svelte";
-  import { CLASSES, type PlayerView, type ClassId } from "@tetrad/engine";
-  import { face, title } from "./face";
+  import { buildDeck, CLASSES, type PlayerView, type ClassId } from "@tetrad/engine";
+  import { describeCard, face, title } from "./face";
   import { stage } from "./stage";
   import type { Command, Response } from "./session";
 
+  const collection = [...new Map(buildDeck().map((c) => [face(c.id), c.id])).values()];
+  let gallery = false;
   let host: HTMLDivElement;
   let hand: HTMLDivElement;
   let dealId = 0;
@@ -21,7 +23,8 @@
     const first = hand.querySelector("button");
     if (first) hand.scrollBy({ left: direction * (first.offsetWidth + 12) });
   }
-  function inspect(id: string) {
+  function inspect(id: string, browse = false) {
+    gallery = browse;
     inspected = id;
     open("inspect");
   }
@@ -34,6 +37,10 @@
     draft = "",
     error = "",
     inspected = "";
+  function browseBy(delta: number) {
+    const index = collection.indexOf(inspected);
+    inspected = collection[(index + delta + collection.length) % collection.length];
+  }
   let count = 0,
     elapsed = 0;
   let panel: "deal" | "inspect" | "class" | "session" | "stats" = "deal";
@@ -136,6 +143,14 @@
     </h1>
     <nav>
       <span class="local">Local table</span>
+      <button
+        class="square"
+        aria-label="Card gallery"
+        title="Card gallery"
+        onclick={() => inspect(collection[0], true)}
+      >
+        <svg viewBox="0 0 24 24"><path d="M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 0-4-2-9 0zM12 5v15" /></svg>
+      </button>
       <button class="square" aria-label="Performance" onclick={() => open("stats")}>
         <svg viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5" /></svg>
       </button>
@@ -222,9 +237,35 @@
 <dialog bind:this={modal} aria-label="Table options">
   <button class="close" aria-label="Close" onclick={() => modal.close()}>×</button>
   {#if panel === "inspect"}
-    <h2>{title(inspected)}</h2>
-    <img src={"./reference/" + face(inspected) + ".webp"} alt={title(inspected) + " original card"} />
-    <p>Original artwork · Printed rules may differ from the current engine.</p>
+    {@const detail = describeCard(
+      inspected,
+      gallery || view?.topCard === inspected ? null : me?.classId,
+    )}
+    {#if gallery}
+      <div class="gallery-nav">
+        <button class="square" aria-label="Previous painting" onclick={() => browseBy(-1)}>‹</button>
+        <select
+          aria-label="Card gallery selection"
+          value={inspected}
+          onchange={(e) => (inspected = e.currentTarget.value)}
+        >
+          {#each collection as id}<option value={id}>{title(id)}</option>{/each}
+        </select>
+        <button class="square" aria-label="Next painting" onclick={() => browseBy(1)}>›</button>
+      </div>
+      <p>{collection.indexOf(inspected) + 1} of {collection.length}</p>
+    {/if}
+    <div aria-live="polite">
+      <h2>{detail.label}</h2>
+      <img
+        class="painting"
+        src={"./reference/" + face(inspected) + "-art.webp"}
+        alt={detail.label + " illustration"}
+      />
+      <h3>{detail.name}</h3>
+      {#if detail.actor}<span class="kicker">{detail.actor}</span>{/if}
+      <p>{detail.text}</p>
+    </div>
   {:else if panel === "class"}
     <div class="kicker">{me?.name} · {count} of 4 chosen</div>
     <h2>{count === 4 ? "Classes revealed" : me?.classId ? "Class chosen" : "Choose class"}</h2>

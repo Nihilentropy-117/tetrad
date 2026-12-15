@@ -35,6 +35,7 @@ export function describeCard(id: string, selected?: string | null) {
   const ability = owner && key && ABILITY_TEXT[owner.id][key];
   const [name, text] = basics[kind];
   return {
+    rank: def.number,
     color: def.color ?? "wild",
     label: title(id),
     name: ability ? ability.name : name,

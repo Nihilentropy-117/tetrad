@@ -511,3 +511,60 @@ small {
     padding-bottom: 12px;
   }
 }
+
+.gallery-nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+.gallery-nav button {
+  font-size: 25px;
+}
+.gallery-nav select {
+  background: #0a2121;
+  color: #fff0cc;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  font: inherit;
+  padding: 9px;
+}
+dialog img.painting {
+  width: min(100%, 42dvh);
+  aspect-ratio: 1;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+}
+dialog h3 {
+  font:
+    bold 23px Georgia,
+    serif;
+  color: #ffe1a6;
+  margin: 12px 0 5px;
+}
+@media (max-width: 620px) {
+  header .caption {
+    position: static;
+    transform: none;
+    order: 1;
+  }
+  header nav {
+    order: 2;
+  }
+}
+@media (max-width: 410px) {
+  header h1 svg {
+    display: none;
+  }
+  header h2 {
+    font-size: 13px;
+  }
+  header {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 355px) {
+  header h1 {
+    display: none;
+  }
+}

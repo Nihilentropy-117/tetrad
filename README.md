@@ -43,7 +43,7 @@ npm run table
 Open the Vite URL, normally [localhost:5173](http://localhost:5173). The first launch prepares art. No accounts, API keys or external art servers are needed.
 
 1. The first deal uses seed `SABLE`, four free-for-all seats and seat 4 as dealer. Each player gets seven cards. The field shows Red 4. The deck holds 79.
-2. Read the original illustrations and live effect text in place. On a narrow screen, swipe or step through the hand with the arrows. Select a card for the complete historical print.
+2. Read the new fantasy illustrations and live effect text in place. On a narrow screen, swipe or step through the hand with the arrows. Select a card for a larger painting with live text. Open the book icon to browse all 54 faces.
 3. Choose a class. The hand updates for that class. Switch seats with the numbered buttons and repeat. Duplicate classes are legal. **View classes** shows the simultaneous reveal after the fourth choice.
 4. The opening field is a reference. It never fires its printed ability. A wild starter can still require a dealer decision in the engine. The preview stops before answering it.
 5. **New deal** accepts a seed or generates one. The circular arrow keeps the deal and clears class choices. The folder saves or loads an opening. The pulse icon shows the renderer, last worker processing time and a short sample of deck animation FPS.
@@ -164,7 +164,7 @@ On Arch with Chromium installed, use `CHROMIUM_PATH=/usr/bin/chromium npm run ve
 
 ### When something fails
 
-- **Missing or ambiguous art** — check the canonical PNG filename and dimensions. The generator skips copy variants and expects exactly one matching source. See [asset preparation](STYLE.md#asset-preparation).
+- **Missing art** — check the face key and square WebP dimensions in [Art/Illustrations](Art/Illustrations). See [asset preparation](STYLE.md#asset-preparation).
 - **Vite or Playwright cannot bind** — stop any service on 4173. The socket tests also use 18923. Avoid running two copies of those suites at once.
 - **No GPU acceleration** — open the pulse panel. Canvas 2D is a supported fallback. An idle table deliberately stops drawing.
 - **An action disappears after a wild opening** — inspect the dealer's pending decision before checking for a draw. A match can already report `playing` while waiting for that choice.
