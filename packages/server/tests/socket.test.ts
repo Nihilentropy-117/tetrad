@@ -84,7 +84,7 @@ describe("websocket end-to-end", () => {
 
     // a wild first card inserts one dealer color decision — settle it
     let guard = 0;
-    while (finalA.view.phase !== "playing") {
+    while (finalA.view.decision || finalB.view.decision) {
       expect(++guard).toBeLessThan(5);
       const holder = finalA.view.decision ? { m: finalA, c: a } : { m: finalB, c: b };
       const d = holder.m.view.decision;

@@ -351,7 +351,7 @@ function feedLineColor(l: string): string {
 
 export function EventFeed({ lines }: { lines: string[] }) {
   const [expanded, setExpanded] = useState(false);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   return (
     <View style={s.feedWrap}>
       <Pressable onPress={() => setExpanded(!expanded)} style={s.feedHeader}>
