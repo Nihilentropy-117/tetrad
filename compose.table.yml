@@ -1,0 +1,7 @@
+services:
+  table:
+    build:
+      context: .
+      dockerfile: Dockerfile.table
+    ports:
+      - "${TABLE_PORT:-4173}:80"

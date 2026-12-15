@@ -8,6 +8,9 @@
   ],
   "scripts": {
     "test": "npm run test --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "table": "npm run dev -w @tetrad/table",
+    "build": "npm run build -w @tetrad/table",
+    "verify": "npm run typecheck && npm test && npm run build && npm run smoke -w @tetrad/table"
   }
 }

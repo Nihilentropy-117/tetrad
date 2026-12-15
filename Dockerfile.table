@@ -1,0 +1,14 @@
+FROM node:24-bookworm-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY packages/engine/package.json packages/engine/
+COPY apps/table/package.json apps/table/
+RUN npm ci --workspace=@tetrad/engine --workspace=@tetrad/table
+COPY packages/engine packages/engine
+COPY apps/table apps/table
+COPY Art Art
+RUN npm run build
+
+FROM nginx:alpine
+COPY --from=build /app/apps/table/dist /usr/share/nginx/html
+EXPOSE 80

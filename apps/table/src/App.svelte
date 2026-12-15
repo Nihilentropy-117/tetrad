@@ -1,0 +1,243 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { CLASSES, type PlayerView, type ClassId } from "@tetrad/engine";
+  import { face, title } from "./face";
+  import { stage } from "./stage";
+  import type { Command, Response } from "./session";
+
+  let host: HTMLDivElement;
+  let modal: HTMLDialogElement;
+  let input: HTMLInputElement;
+  let worker: Worker;
+  let board: Awaited<ReturnType<typeof stage>>;
+  let view: PlayerView | undefined;
+  let seed = "SABLE",
+    draft = "",
+    error = "",
+    inspected = "";
+  let count = 0,
+    elapsed = 0;
+  let panel: "deal" | "inspect" | "class" | "session" | "stats" = "deal";
+  let stats = { renderer: "", fps: 0, textures: 0 };
+  $: me = view?.players.find((p) => p.id === view?.you);
+  function send(cmd: Command) {
+    error = "";
+    worker.postMessage(cmd);
+  }
+  function open(which: typeof panel) {
+    error = "";
+    panel = which;
+    draft = seed;
+    if (board) stats = board.metrics();
+    modal.showModal();
+  }
+  function handle({ data }: MessageEvent<Response>) {
+    if (data.type === "error") {
+      error = data.message;
+      return;
+    }
+    if (data.type === "saved") {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([data.json], { type: "application/json" }));
+      a.download = "tetrad-" + seed + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      return;
+    }
+    const animate =
+      data.count === 0 || seed !== data.seed || view?.you !== data.view.you || data.count < count;
+    view = data.view;
+    seed = data.seed;
+    count = data.count;
+    elapsed = data.elapsed;
+    board?.update(view, animate);
+    modal.close();
+  }
+  async function load() {
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    if (file.size > 16384) {
+      error = "Opening files must be under 16 KiB";
+      return;
+    }
+    try {
+      send({ type: "load", json: await file.text() });
+    } catch {
+      error = "Cannot read opening";
+    }
+  }
+  function choose(id: ClassId) {
+    send({ type: "choose", classId: id });
+  }
+  onMount(() => {
+    let gone = false;
+    worker = new Worker(new URL("./engine.worker.ts", import.meta.url), { type: "module" });
+    worker.onmessage = handle;
+    worker.onerror = () => {
+      error = "Engine worker failed to start";
+    };
+    stage(host, (id) => {
+      inspected = id;
+      open("inspect");
+    })
+      .then((result) => {
+        if (gone) {
+          result.destroy();
+          return;
+        }
+        board = result;
+        send({ type: "deal", seed });
+      })
+      .catch((e) => {
+        error = "Renderer failed to start: " + e.message;
+      });
+    return () => {
+      gone = true;
+      worker.terminate();
+      board?.destroy();
+    };
+  });
+</script>
+
+<main>
+  <header>
+    <h1>
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path
+          d="M24 2 46 24 24 46 2 24Z M24 8 40 24 24 40 8 24Z"
+          fill="none"
+          stroke="currentColor"
+        /><path fill="currentColor" d="M24 0 Q26 22 48 24 Q26 26 24 48 Q22 26 0 24 Q22 22 24 0" />
+      </svg>Tetrad
+    </h1>
+    <nav>
+      <span class="local">Local table</span>
+      <button class="square" aria-label="Performance" onclick={() => open("stats")}>
+        <svg viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5" /></svg>
+      </button>
+      <button class="square" aria-label="Opening files" onclick={() => open("session")}>
+        <svg viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3Z M3 11h18" /></svg>
+      </button>
+    </nav>
+  </header>
+  <section class="caption">
+    <div class="kicker">Free for all · 4 seats</div>
+    <h2>{count === 4 ? "Classes revealed" : "Opening deal"}</h2>
+  </section>
+  <div class="play">
+    <svg class="seal" viewBox="-400 -400 800 800" aria-hidden="true">
+      {#each [251, 263, 306, 312, 365, 374] as r}<circle {r} />{/each}
+      {#each Array(24) as _, i}
+        <g transform={"rotate(" + i * 15 + ")"}>
+          <path d="M0 -374Q82 -301 0 -251Q-82 -301 0 -374ZM0 -365L35 -307L0 -263L-35 -307Z" />
+          <path d="M0 -323L6 -308L0 -293L-6 -308Z" fill="currentColor" />
+        </g>
+      {/each}
+      {#each Array(120) as _, i}<path transform={"rotate(" + i * 3 + ")"} d="M0 -247V-238" />{/each}
+    </svg>
+    <div class="stage" bind:this={host}></div>
+    {#if view}
+      <div class="labels"><span>Deck · {view.drawPileCount}</span><span>Field</span></div>
+    {:else}<div class="loading">Dealing…</div>{/if}
+  </div>
+  <footer>
+    <div class="seats">
+      <span class="small">Seat</span>
+      {#each view?.players ?? [] as p, i}
+        <button
+          aria-label={p.name}
+          aria-pressed={view?.you === p.id}
+          onclick={() => send({ type: "seat", index: i })}
+        >
+          {i + 1}
+        </button>
+      {/each}
+    </div>
+    <button class="primary" disabled={!view} onclick={() => open("class")}>
+      {count === 4 ? "View classes" : me?.classId ? CLASSES[me.classId as ClassId].name : "Choose class"}
+    </button>
+    <div class="controls">
+      <button
+        class="square"
+        aria-label="Replay opening"
+        title="Reset class picks and replay this deal"
+        onclick={() => send({ type: "restart" })}
+      >
+        <svg viewBox="0 0 24 24"><path d="M4 5v6h6 M4 11a8 8 0 1 1 1 6" /></svg>
+      </button>
+      <button class="secondary" onclick={() => open("deal")}>New deal</button>
+    </div>
+  </footer>
+  {#if error && !modal?.open}<p role="alert">{error}</p>{/if}
+</main>
+
+<dialog bind:this={modal} aria-label="Table options">
+  <button class="close" aria-label="Close" onclick={() => modal.close()}>×</button>
+  {#if panel === "inspect"}
+    <h2>{title(inspected)}</h2>
+    <img src={"./reference/" + face(inspected) + ".webp"} alt={title(inspected) + " original card"} />
+    <p>Original artwork · Printed rules may differ from the current engine.</p>
+  {:else if panel === "class"}
+    <div class="kicker">{me?.name} · {count} of 4 chosen</div>
+    <h2>{count === 4 ? "Classes revealed" : me?.classId ? "Class chosen" : "Choose class"}</h2>
+    {#if count === 4}
+      {#each view?.players ?? [] as p}<p>
+          {p.name} · {CLASSES[p.classId as ClassId].name} · {p.hp} HP
+        </p>{/each}
+      <p>Opening complete. Combat is outside this preview.</p>
+    {:else if me?.classId}
+      <p>
+        {CLASSES[me.classId as ClassId].name} locked in. Switch seats to choose the remaining classes.
+      </p>
+    {:else}
+      <div class="choices">
+        {#each Object.values(CLASSES) as c}
+          <button class={c.color} onclick={() => choose(c.id)}>
+            {c.name}<small>{c.color} · {c.parity} · {c.maxHp} HP</small>
+          </button>
+        {/each}
+      </div>
+      <p>Choose once per seat. Classes reveal together.</p>
+    {/if}
+  {:else if panel === "stats"}
+    <h2>Performance</h2>
+    <p>{stats.renderer}</p>
+    <p>{stats.fps || "—"} FPS during deal · {stats.textures} cached faces</p>
+    <p>Last engine update · {elapsed.toFixed(2)} ms</p>
+    <p>Rendering pauses when the table is still.</p>
+  {:else if panel === "deal"}
+    <h2>New deal</h2>
+    <form
+      onsubmit={(e) => {
+        e.preventDefault();
+        send({ type: "deal", seed: draft });
+      }}
+    >
+      <label>
+        Deal seed<input required pattern="[a-zA-Z0-9_\-]+" bind:value={draft} maxlength="48" />
+      </label>
+      <p>Use the same seed to reproduce a hand. Dealing clears all class choices.</p>
+      <button
+        class="secondary"
+        type="button"
+        onclick={() =>
+          (draft = crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase())}
+      >
+        Randomize
+      </button>
+      <button class="primary">Deal cards</button>
+    </form>
+  {:else}
+    <h2>Opening files</h2>
+    <p>Seed {seed} · {count} of 4 classes chosen</p>
+    <p>
+      Save the seed and all class picks, or replace this opening with a saved file. Local files reveal
+      all hands through replay.
+    </p>
+    <input hidden type="file" accept=".json" bind:this={input} onchange={load} />
+    <button class="secondary" onclick={() => input.click()}>Load file</button>
+    <button class="primary" onclick={() => send({ type: "save" })}>Save file</button>
+  {/if}
+  {#if error}<p role="alert">{error}</p>{/if}
+</dialog>
