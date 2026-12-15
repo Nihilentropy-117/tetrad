@@ -7,3 +7,7 @@ apps/client/.expo
 .git
 Dockerfile.*
 docker-compose.yml
+
+apps/table/public/reference
+apps/table/dist
+**/test-results
