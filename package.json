@@ -12,5 +12,13 @@
     "table": "npm run dev -w @tetrad/table",
     "build": "npm run build -w @tetrad/table",
     "verify": "npm run typecheck && npm test && npm run build && npm run smoke -w @tetrad/table"
+  },
+  "allowScripts": {
+    "esbuild": true
+  },
+  "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.13"
+    }
   }
 }
