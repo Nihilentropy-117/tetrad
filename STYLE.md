@@ -63,7 +63,7 @@ Purple distinguishes the wild frame. It cannot become a fifth active color. Rese
 | Screen title | Cinzel 600, 24 px desktop |
 | Fine labels | Inter 500, generally 11 px, uppercase with extra tracking |
 | General controls and body | Inter 500, 15 px base |
-| Hand identity | Inter 500, 12 px, printed card at left and associated class at right |
+| Hand identity | Gold-edged rank shield on the left, centered Cinzel class name and a glass suit orb on the right |
 | Ability | Bold Georgia with serif fallback, 17 px hand and 21 px wide field |
 | Effect | Inter 500, 13–15 px hand with 1.34 line height, 13–16 px field |
 | Focus | 2 px light outline with 3 px offset, visible beyond the frame |

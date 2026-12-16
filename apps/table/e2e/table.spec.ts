@@ -97,6 +97,9 @@ test("the opening shows illustrations and effects without inspection", async ({ 
 test("all paintings load with editable labels and no printed card scans", async ({ page }) => {
   await page.goto("/?inspector");
   await expect(page.locator(".played .rank")).toHaveText("4");
+  await expect(page.locator(".played .crest")).toHaveText("Knight");
+  await expect(page.locator(".played .orb")).toBeVisible();
+  await expect(page.locator(".played .identity")).not.toContainText("Red");
   await page.getByRole("button", { name: "Card gallery" }).click();
   const gallery = page.getByRole("combobox");
   const options = await gallery

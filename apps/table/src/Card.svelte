@@ -13,15 +13,17 @@
   onclick={() => inspect(id)}
 >
   <span class="identity">
-    {info.label}{#if info.actor}<span>{info.actor}</span>{/if}
+    <span class="rank" class:double={Number(info.rank) > 9} aria-hidden="true">
+      {info.rank ?? "✦"}
+    </span>
+    <span class="crest">{info.frameClass ?? (info.rank === null ? "Tetrad" : info.special ?? "Tetrad")}</span>
+    <span class="orb" aria-hidden="true"></span>
   </span>
   <span class="illustration">
-    <img src={"./reference/" + face(id) + "-art.webp"} alt="" />{#if info.rank !== null}<span
-        aria-hidden="true"
-        class="rank"
-      >
-        {info.rank}
-      </span>{/if}
+    <img src={"./reference/" + face(id) + "-art.webp"} alt="" />
+    {#if info.special && info.frameClass}
+      <span class="kind">{info.special}</span>
+    {/if}
   </span>
   <span class="copy" id={"rules-" + id}>
     <strong>{info.name}</strong>
@@ -67,38 +69,88 @@
     --ground: #143765;
   }
   .identity {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 4px;
-    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 23% minmax(0, 1fr) 23%;
     align-items: center;
-    color: var(--ink);
-    font-size: 12px;
-    padding: 5px 6px;
-    line-height: 1.25;
+    height: 34px;
+    flex: none;
+    background: linear-gradient(180deg, #05061199, transparent 45%, #07060ee0);
+    border-bottom: 1px solid #e6bf78;
+    container-type: inline-size;
   }
-  .identity span {
-    color: #fff0cc;
+  .crest {
+    grid-column: 2;
+    font: 600 clamp(10px, 8.4cqi, 17px)/1 Cinzel, Georgia, serif;
+    text-align: center;
+    color: #ffe5aa;
+    text-shadow: 0 1px 2px black, 0 0 7px #ffcb6866;
+    white-space: nowrap;
+    justify-self: center;
+  }
+  .crest::after {
+    content: "";
+    display: block;
+    height: 1px;
+    margin: 3px auto -4px;
+    background: linear-gradient(90deg, transparent, #fddca2, transparent);
   }
   .rank {
     position: absolute;
-    left: 5px;
-    top: 5px;
+    left: 0;
+    top: -2px;
+    width: clamp(31px, 23cqi, 48px);
+    height: 1.35em;
     display: grid;
     place-items: center;
-    min-width: 32px;
-    height: 37px;
-    padding: 0 4px;
-    background: linear-gradient(var(--ground), #081215);
-    border: 1px solid #ebcf98;
-    border-radius: 4px 4px 14px 14px;
-    box-shadow:
-      0 2px 6px #0009,
-      inset 0 0 0 2px #070c12aa;
-    font:
-      bold 26px/1 Georgia,
-      serif;
-    color: #fff0cc;
+    font: bold clamp(31px, 22cqi, 43px)/1 Georgia, serif;
+    letter-spacing: -.05em;
+    padding: 0 .05em .12em 0;
+    color: #fff4ce;
+    text-shadow: 0 2px 2px #000, 0 0 8px var(--ink);
+    background: linear-gradient(125deg, #95642f, #ffedb3 35%, #a86b30 60%, #ffe5a5);
+    clip-path: polygon(0 0,100% 0,100% 81%,50% 100%,0 81%);
+  }
+  .rank::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    z-index: -1;
+    background: radial-gradient(ellipse at top, var(--ground), #070815 90%);
+    clip-path: inherit;
+  }
+  .rank.double {
+    font-size: clamp(23px, 16cqi, 32px);
+    height: 1.8em;
+  }
+
+  .orb {
+    justify-self: center;
+    width: clamp(23px, 17cqi, 29px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    padding: 2px;
+    background:
+      radial-gradient(circle at 32% 23%, white 3%, #ffffff88 9%, transparent 23%),
+      radial-gradient(circle at 56% 70%, transparent 25%, #0004 54%, #000c 72%),
+      var(--gem, conic-gradient(#ff3239, #ffd43b, #22ed80, #267eff, #ff3239));
+    box-shadow: 0 0 0 1px #1a0c03, 0 0 0 2px #f4ca7f, 0 0 9px var(--ink),
+      inset 0 -2px 4px #fff6;
+  }
+  .red { --gem: #ff1a21; }
+  .green { --gem: #03e86e; }
+  .yellow { --gem: #ffdb00; }
+  .blue { --gem: #1685ff; }
+  .kind {
+    position: absolute;
+    bottom: 0;
+    padding: 2px 6px;
+    font: 600 10px Cinzel, serif;
+    color: #ffebbf;
+    background: #080914e6;
+    border: 1px solid #c89b58;
+    border-radius: 5px 5px 0 0;
   }
   .illustration {
     position: relative;
@@ -136,7 +188,7 @@
     min-height: clamp(179px, 25.2dvh, 234px);
   }
   :global(.played) .illustration {
-    grid-area: 1/1/3/2;
+    grid-area: 2/1/3/2;
     border: 0;
     border-right: 1px solid #c8ab68aa;
     background: transparent;
@@ -145,13 +197,19 @@
     position: absolute;
     inset: 0;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
+  }
+  :global(.played) .orb {
+    justify-self: end;
+    margin-right: 7px;
   }
   :global(.played) .identity {
-    margin: 8px 10px 0;
-    padding: 6px 3px;
-    border-bottom: 1px solid #f0cc795c;
-    font-size: 14px;
+    grid-column: 1 / -1;
+    height: 38px;
+  }
+  :global(.played) .crest {
+    font-size: clamp(16px, 6cqi, 21px);
+    letter-spacing: .07em;
   }
   :global(.played) .copy {
     padding: 12px 14px;
@@ -163,21 +221,16 @@
   }
 
   @media (max-width: 620px) {
-    :global(.played) .rank {
-      font-size: 19px;
-      height: 27px;
-      min-width: 24px;
-      left: 2px;
-      top: 2px;
-    }
     :global(.played) .hit {
       grid-template-columns: 37% 1fr;
       min-height: 153px;
     }
+  :global(.played) .orb {
+    justify-self: end;
+    margin-right: 7px;
+  }
     :global(.played) .identity {
-      margin: 0 5px;
-      padding: 5px 1px;
-      font-size: 12px;
+      height: 33px;
     }
     :global(.played) .copy {
       padding: 7px;
