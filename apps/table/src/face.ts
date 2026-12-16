@@ -1,4 +1,4 @@
-import { abilityKeyFor, card, CLASSES, type ClassId } from "@tetrad/engine";
+import { abilityKeyFor, card, CLASSES, effectiveNumber, type ClassId } from "@tetrad/engine";
 import { ABILITY_TEXT } from "@tetrad/engine/src/abilityText";
 
 // Physical duplicates share a texture and reference image.
@@ -42,7 +42,10 @@ export function describeCard(id: string, selected?: string | null) {
   const ability = owner && key && ABILITY_TEXT[owner.id][key];
   const [name, text] = basics[kind];
   return {
-    rank: def.number,
+    rank: effectiveNumber(def),
+    // The frame identifies the printed class even when the holder uses a basic attack.
+    frameClass: eligible.length === 1 ? eligible[0].name : ability ? owner?.name : undefined,
+    special: def.kind === "number" ? undefined : name,
     color: def.color ?? "wild",
     label: title(id),
     name: ability ? ability.name : name,

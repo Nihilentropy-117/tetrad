@@ -18,3 +18,17 @@ describe("card labels", () => {
     expect(describeCard("blue-0-a", "knight").name).toBe("Stand Behind Me");
   });
 });
+
+it("keeps printed class separate from the active ability and uses field ranks", () => {
+  expect(describeCard("red-4-a", "scout")).toMatchObject({
+    frameClass: "Knight",
+    name: "Standard attack",
+    rank: 4,
+  });
+  expect(describeCard("green-rally-a").rank).toBe(13);
+  expect(describeCard("wild-inspiration-a", "priest")).toMatchObject({
+    frameClass: "Priest",
+    color: "wild",
+    rank: null,
+  });
+});
