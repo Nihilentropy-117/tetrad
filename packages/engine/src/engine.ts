@@ -412,6 +412,12 @@ const OPS: Record<string, OpHandler> = {
       }
       case "rally": {
         if (ability && spec) {
+          // A retained rally without an explicit selection still needs its
+          // victim for the attack, forced draw and t0 effects.
+          if (!targets.length && spec.rallyAttackTo !== "free") {
+            const victim = nextEnemy(s, actor);
+            if (victim) targets = [victim];
+          }
           const rallyVictim = targets[0];
           const attackTo = spec.rallyAttackTo === "free" ? attackTarget ?? nextEnemy(s, actor) ?? undefined : rallyVictim;
           if (spec.attack !== "none" && attackTo) ops.push(mkAttack(attackTo));
@@ -615,7 +621,7 @@ const OPS: Record<string, OpHandler> = {
         if (holder) {
           asked.push(holder.id);
           op.data.holder = holder.id;
-          return decision(ctx, holder.id, "kn0Window", "Discard Stand Behind Me to protect players?", false);
+          return decision(ctx, holder.id, "kn0Window", `${src} threatens ${tgt}. Discard Stand Behind Me to protect players?`, false);
         }
       }
       op.phase = "apply";
@@ -728,7 +734,7 @@ const OPS: Record<string, OpHandler> = {
     const floorVal = dctx.hpFloor > 0 ? Math.min(p.hp, dctx.hpFloor) : 0;
     p.hp = Math.max(floorVal, p.hp - final);
     if (final > 0) p.lastHitBy = src;
-    ctx.events.push({ type: "DamageDealt", src, tgt, amount: final, kind: op.kind, hp: p.hp });
+    ctx.events.push({ type: "DamageDealt", src, tgt, amount: final, base: amount, multipliers: [...mults, ...dctx.mults], adjustments: [...dctx.flats, ...extraFlats], kind: op.kind, hp: p.hp });
 
     if (op.kind !== "reflect" && final > 0) {
       const ops: Op[] = [];
@@ -1174,7 +1180,13 @@ function step(ctx: Ctx, op: Op, choice: unknown): void {
 function drain(ctx: Ctx): void {
   const s = ctx.s;
   let guard = 0;
-  while (!s.pending && s.stack.length > 0) {
+  while (!s.pending) {
+    if (!s.stack.length) {
+      // An anytime discard or start-of-turn effect can remove the controller
+      // without a normal play's queued endTurn. Never strand a live FFA.
+      if (s.phase !== "playing" || player(s, actingPlayer(s)).status === "active") break;
+      pushSeq(ctx, [{ t: "endTurn" }]);
+    }
     if (++guard > 10000) throw new Error("resolution did not terminate");
     if (s.phase === "finished") {
       s.stack = [];

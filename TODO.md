@@ -1,15 +1,15 @@
 # Tetrad development handoff
 
-**Resume here. Phase 1 is complete through the illustrated opening. Start at [2A](#2a--worker-match-session).** The next deliverable is a complete local match in `apps/table`. A fresh session should be able to implement it without retrieving a prior conversation.
+**Resume at Phase 3.** Local matches now run from setup through victory, replay and rematch. Exercise the remaining class pairings and private prompts with fixed seeds. Start with last-card Priest interruptions, dying Knights and stolen turns. Check that expired information stays out of other seats’ hands, labels and logs.
 
-Baseline reviewed at `76706f8` on main, after the first three browser pull requests. Treat this file as a living record. Check HEAD, local changes and newer merged work before relying on a checkbox. Update the checkpoint, next step, tests and unresolved decisions whenever a milestone changes.
+The Phase 2 browser fixtures use all Zerkers, default dealer and the first available play. Seed `test96` ends a two-seat free-for-all by empty hand. Seed `test42` ends four-seat teams by elimination. See [browser tests](apps/table/e2e/match.spec.ts) and [worker tests](apps/table/tests/match.test.ts). The separate [sandbox](apps/table/scripts/sandbox.ts) can generate fixtures. Exhaustive rules validation, real phones, Firefox and Safari remain open.
 
 ## First five minutes
 
 1. Run `git status -sb` and `git log -5 --oneline`. Preserve work already in progress. Read repository instructions and inspect the diff against the current base.
 2. Read [README](README.md) for commands and client boundaries, [STYLE](STYLE.md) for design constraints, [ROADMAP](ROADMAP.md) for release order and [DESIGN](DESIGN.md) for rules. Start with DESIGN §§1.2–1.7 and §§2.1–2.2. Some early planning text predates the working engine.
-3. Use Node 24 and npm. Run `npm ci` after a fresh checkout or lockfile change. Run `npm run table`. Inspect `SABLE` before changing anything. Select one class per seat and observe where the preview stops.
-4. Read [the opening session](apps/table/src/session.ts), [worker](apps/table/src/engine.worker.ts), [engine types](packages/engine/src/types.ts), [legality](packages/engine/src/legality.ts), [redaction](packages/engine/src/redact.ts) and [room authority](packages/server/src/room.ts). Compare the existing [Expo table](apps/client/src/Table.tsx), [play sheet](apps/client/src/PlaySheet.tsx) and [decision UI](apps/client/src/components.tsx).
+3. Use Node 24 and npm. Run `npm ci` after a fresh checkout or lockfile change. Run `npm run table`. Check both the live game and the separate SABLE opening inspector.
+4. Read [match session](apps/table/src/match.ts), [worker](apps/table/src/match.worker.ts), [input validation](apps/table/src/inputs.ts), [engine types](packages/engine/src/types.ts), [legality](packages/engine/src/legality.ts), [redaction](packages/engine/src/redact.ts) and [room authority](packages/server/src/room.ts). Compare the existing [Expo table](apps/client/src/Table.tsx), [play sheet](apps/client/src/PlaySheet.tsx) and [decision UI](apps/client/src/components.tsx).
 5. Establish a passing baseline. See [verification](README.md#verification). When a rule appears wrong, reproduce it with a fixed seed and accepted action sequence. Record the first divergent state, the rule ID and the expected result.
 
 ## Product commitments
@@ -36,29 +36,27 @@ Baseline reviewed at `76706f8` on main, after the first three browser pull reque
 
 ### 2A · Worker match session
 
-**First change.** Add a headless match session alongside the existing opening adapter. Test the first complete turn before redesigning the screens. Keep v1 imports and the inspector working throughout the transition.
-
-- [ ] Introduce a match configuration for two, three and four human seats. Validate seat IDs, names, order, dealer and mode. Require four active seats for teams. Keep the local opening fixture unchanged.
-- [ ] Start one authoritative state with `initialState(config, seed)`. Retain it between commands in the worker. The current opening session rebuilds from up to four choices on every request. Reserve replay for reconstruction, tests and explicit review.
-- [ ] Define typed requests for setup, ready/handoff, action submission, save, restore and rematch. Give commands an ID and expected state version. Bind the actor to the active session seat. Reject malformed, repeated, stale or wrong-seat submissions without mutation.
-- [ ] On success commit the engine reply once, increment the version once and append the accepted action once. Return a filtered view, legal hints and filtered events. On rejection retain the old state, log and version. Return the rule code and useful message. Preserve outstanding prompts.
-- [ ] Design the match update around the server's existing state message. Include the current version, viewer-specific `PlayerView`, `ActionSpec[]`, visible events and an optional deadline. Do not send RNG, seed, full stack, other hands or recovery tokens in ordinary updates.
-- [ ] Determine the next input owner in order. Handle finished state, a pending decision, unchosen seats during class selection, then `actingPlayer`. The turn owner and person controlling the turn may differ. Recheck after every accepted action. A decision can transfer control repeatedly during one turn.
-- [ ] Keep local handoff deliberate. Remove outgoing private content, selections, dialogs and private log entries before showing “Pass to Seat 2”. Require the next seat to reveal its view. Keep unrestricted seat switching in an explicitly labeled inspector. A shared device cannot guarantee secrecy against a determined operator.
-- [ ] Add headless tests for normal and wild starts, simultaneous class reveal, class duplicates, a complete turn, a private cross-seat decision, illegal retry, duplicate command and deterministic restore. Assert state equality and redaction, not just success flags.
+- [x] Introduce a match configuration for two, three and four human seats. Validate seat IDs, names, order, dealer and mode. Require four active seats for teams. Keep the local opening fixture unchanged.
+- [x] Start one authoritative state with `initialState(config, seed)`. Retain it between commands in the worker. The separate inspector still rebuilds each opening. Reserve replay for reconstruction, tests and explicit review.
+- [x] Define typed requests for setup, ready/handoff, action submission, save, restore and rematch. Give commands an ID and expected state version. Bind the actor to the active session seat. Reject malformed, repeated, stale or wrong-seat submissions without mutation.
+- [x] On success commit the engine reply once, increment the version once and append the accepted action once. Return a filtered view, legal hints and filtered events. On rejection retain the old state, log and version. Return the rule code and useful message. Preserve outstanding prompts.
+- [x] Design the match update around the server's existing state message. Include the current version, viewer-specific `PlayerView`, `ActionSpec[]`, visible events and an optional deadline. Do not send RNG, seed, full stack, other hands or recovery tokens in ordinary updates.
+- [x] Determine the next input owner in order. Handle finished state, a pending decision, unchosen seats during class selection, then `actingPlayer`. The turn owner and person controlling the turn may differ. Recheck after every accepted action. A decision can transfer control repeatedly during one turn.
+- [x] Keep local handoff deliberate. Remove outgoing private content, selections, dialogs and private log entries before showing “Pass to Seat 2”. Require the next seat to reveal its view. Keep unrestricted seat switching in an explicitly labeled inspector. A shared device cannot guarantee secrecy against a determined operator.
+- [x] Add headless tests for normal and wild starts, simultaneous class reveal, class duplicates, a complete turn, a private cross-seat decision, illegal retry, duplicate command and deterministic restore. Assert state equality and redaction, not just success flags.
 
 **First passing scenario.** Pick two classes, settle any dealer prompt, confirm that only the actor can draw, draw once, decline the play and verify the next seat can act. Reload the accepted action log into a fresh session and compare the state including RNG. Then run the same commands through the room implementation with equivalent config.
 
 ### 2B · Turn controls and field
 
-- [ ] Add seat names, portraits, current and maximum HP, hand counts, team markers, turn direction, controlling seat, statuses and placement. Keep private hands out of the DOM. Distinguish a dead player from a winner, spectator or disconnected player.
-- [ ] Display draw pile, field, active color, active rank and under-field count. Use the engine's effective numbers for Stun, Counter and Rally. Show a wild's chosen color separately from its printed face.
-- [ ] Keep the opening field inert. For later plays capture the public actor and resolved ability when the play happens. The current viewer's class cannot explain a previous player's move. Preserve actor context through redraws, stolen turns, copies and reconnects.
-- [ ] Split inspect from select/play. Consume the current viewer's legal hints. Keep blocked cards readable and explain why an action is unavailable when that reason is public. Do not use `describeCard` as an authorization check.
-- [ ] Implement draw, play, decline after drawing, concede with confirmation, and the proactive `anytime` action. Drawing with a playable card is legal. After a draw, any playable card in hand may be used. Never force the draw itself to be played.
-- [ ] Build target selection from `needs.targets`, including count and eligibility. Handle a distinct `attackTarget`, wild `chosenColor`, declared colors and special parameters. Cancel a draft without consuming a card. Revalidate drafts if the version changes.
-- [ ] Render a filtered chronological log for rolls, save thresholds, damage modifiers, prevention, HP changes, healing, draws, skips, status application and expiry. Preserve a readable condensed mode. Record actual outcomes instead of recomputing them in the view.
-- [ ] Keep the chosen physical card stable across duplicate faces, scrolling, target selection and failed plays. Support no cards, one card, seven cards and a hand larger than the viewport. Preserve swipe, step buttons, focus and visible text.
+- [x] Add seat names, portraits, current and maximum HP, hand counts, team markers, turn direction, controlling seat, statuses and placement. Keep private hands out of the DOM. Distinguish a dead player from a winner, spectator or disconnected player.
+- [x] Display draw pile, field, active color, active rank and under-field count. Use the engine's effective numbers for Stun, Counter and Rally. Show a wild's chosen color separately from its printed face.
+- [x] Keep the opening field inert. For later plays capture the public actor and resolved ability when the play happens. The current viewer's class cannot explain a previous player's move. Preserve actor context through redraws, stolen turns, copies and reconnects.
+- [x] Split inspect from select/play. Consume the current viewer's legal hints. Keep blocked cards readable and explain why an action is unavailable when that reason is public. Do not use `describeCard` as an authorization check.
+- [x] Implement draw, play, decline after drawing, concede with confirmation, and the proactive `anytime` action. Drawing with a playable card is legal. After a draw, any playable card in hand may be used. Never force the draw itself to be played.
+- [x] Build target selection from `needs.targets`, including count and eligibility. Handle a distinct `attackTarget`, wild `chosenColor`, declared colors and special parameters. Cancel a draft without consuming a card. Revalidate drafts if the version changes.
+- [x] Render a filtered chronological log for rolls, save thresholds, damage modifiers, prevention, HP changes, healing, draws, skips, status application and expiry. Preserve a readable condensed mode. Record actual outcomes instead of recomputing them in the view.
+- [x] Keep the chosen physical card stable across duplicate faces, scrolling, target selection and failed plays. Support no cards, one card, seven cards and a hand larger than the viewport. Preserve swipe, step buttons, focus and visible text.
 
 ### 2C · Decisions, interrupts and special inputs
 
@@ -75,19 +73,23 @@ Use `DecisionRequest.id`, `player`, `kind`, `prompt`, `options` and `default`. S
 | Interrupts | `kn0Window`, `pr0Window`, `deathAnytime` | Name the consequence and distinguish use, decline and automatic default |
 
 - [ ] Inventory any dynamically constructed prompts. Test every kind with a valid choice, invalid choice, cancellation where allowed, default and restoration mid-prompt. Do not silently accept an unknown kind or auto-answer it in the UI.
-- [ ] Separate pre-play extras from post-roll decisions. Cover copied class/key/targets, a given card, healing portions and allocation, revive or forced-draw targets, color/number reveal criteria and Thief declarations. Replace fragile parsing of free-form extra descriptions with typed inputs as needed.
-- [ ] In local games provide deliberate decision handoff without an implicit timeout while passing the device. In timed rooms the authority owns the deadline and applies defaults as logged actions. Ignore stale timers after an answer. Keep ordinary turn controls locked while a decision is pending.
+- [x] Separate pre-play extras from post-roll decisions. Cover copied class/key/targets, a given card, healing portions and allocation, revive or forced-draw targets, color/number reveal criteria and Thief declarations. Replace fragile parsing of free-form extra descriptions with typed inputs as needed.
+- [x] In local games provide deliberate decision handoff without an implicit timeout while passing the device. In timed rooms the authority owns the deadline and applies defaults as logged actions. Ignore stale timers after an answer. Keep ordinary turn controls locked while a decision is pending.
 - [ ] Verify private reveals, locked cards, changed ownership, hidden hands, temporary control, deck rearrangement and removal of expired knowledge. A viewer must never learn an unseen face through a tooltip, animation, event payload, cached overlay or accessibility label.
 - [ ] Test the complete last-card interrupt before showing victory. Test death-triggered discard, self-revival, removal of sourced effects, active order, team win, remaining free-for-all placements, concession and rematch.
 
 ### 2D · Saves, replays and developer tools
 
-- [ ] Preserve v1 opening export/import and its failure behavior. Give full matches a distinct version with a rules revision, seed, config and ordered accepted actions. Store enough state to resume any pending choice exactly. Keep animation state disposable.
-- [ ] Validate size, structure, actor, action shape, decision IDs and legal replay before replacing the current session. Reject unsupported versions, corruption and missing actions with a useful recovery message. Test truncated files and rollback. Never trust a raw state dump from a peer.
-- [ ] Add local autosave slots and explicit export, restore, rematch and delete controls. Preserve the last good save if quota or serialization fails. Support the server's JSONL as a separate replay source only after validating its header and command log.
-- [ ] Build a development-only sandbox for scripted dice, card injection, class and HP changes, stack/effect inspection, turn controls, stepping, rewind and minimal failure fixtures. Keep modified games distinct from ordinary replays. Exclude privileged tools from live peer sessions.
+- [x] Preserve v1 opening export/import and its failure behavior. Give full matches a distinct version with a rules revision, seed, config and ordered accepted actions. Store enough state to resume any pending choice exactly. Keep animation state disposable.
+- [x] Validate size, structure, actor, action shape, decision IDs and legal replay before replacing the current session. Reject unsupported versions, corruption and missing actions with a useful recovery message. Test truncated files and rollback. Never trust a raw state dump from a peer.
+- [x] Add local autosave slots and explicit export, restore, rematch and delete controls. Preserve the last good save if quota or serialization fails. Support the server's JSONL as a separate replay source only after validating its header and command log.
+- [x] Build a development-only sandbox for scripted dice, card injection, class and HP changes, stack/effect inspection, turn controls, stepping, rewind and minimal failure fixtures. Keep modified games distinct from ordinary replays. Exclude privileged tools from live peer sessions.
 
-**Phase 2 exit.** Finish a two-human free-for-all and a four-human team match using only the illustrated interface. Demonstrate an empty-hand win, an elimination win, a rejected action and a saved pending decision. Restore the result from the log and compare final state. Verify a fresh match clears stale prompts, statuses and private overlays.
+### 2E · Results and rematches
+
+- [x] Show victory, defeat and placements. Restore finished games and reset class choices, statuses, prompts and private views on rematch.
+
+**Phase 2 verification.** Node 24, 57 engine tests, 9 server tests, 33 headless table tests and 7 Chromium 158 browser tests. Both match fixtures completed using only browser controls. Both restored their finished results and rematched. A 390 × 844 browser restored a pending wild opening and reordered Scout draws. Headless tests compare full state including RNG and reject stale, duplicate and invalid input. The 22 prompt shapes have positive and negative validation cases. The remaining unchecked items above track exhaustive Phase 3 coverage.
 
 ## Phase 3 · Rules and interaction coverage
 
@@ -95,7 +97,7 @@ Start coverage with each Phase 2 change. Use this phase to close the gaps. Keep 
 
 | Issue | Current baseline and next check |
 | --- | --- |
-| Dealer selection | S1 describes a roll and dealer choice. The preview and server currently fix the last active seat as dealer. Preserve the known fixture. Implement and log the canonical setup or document an agreed alternative before calling it complete. |
+| Dealer selection | S1 describes a roll and dealer choice. Local setup allows manual dealer selection. The inspector and server fix the last active seat as dealer. Preserve the known fixture. Implement and log the canonical setup or document an agreed alternative before calling it complete. |
 | Wild opener | The phase may already be `playing` while the dealer still has `chooseColor`. Wait for the actual pending choice. Neither a free attack nor a first color-change tick should occur. |
 | Arcane Influence | C3 describes post-roll interaction. Revised M6 specifies automatic ±2 based on relationship. Verify the current modifier path. Keep the default and settle the override contract before exposing a live choice. |
 | Any-time wording | SP8 is broad. M9 implements proactive own-turn use and specific automatic windows. Do not invent an unrestricted reaction stack. |

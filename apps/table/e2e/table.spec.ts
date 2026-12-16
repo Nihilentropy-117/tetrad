@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("WebGL table deals, inspects art and restores a saved opening", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
+  await page.goto("/?inspector");
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
   await expect(page.locator(".hit")).toHaveCount(8);
   await click("Performance");
@@ -53,7 +53,7 @@ test("mobile and reduced motion work without WebGL", async ({ page }) => {
       },
     });
   });
-  await page.goto("/");
+  await page.goto("/?inspector");
   await expect(page.locator(".hit")).toHaveCount(8);
   await page.getByLabel("Performance").click();
   await expect(page.getByText("Canvas 2D")).toBeVisible();
@@ -72,7 +72,7 @@ test("mobile and reduced motion work without WebGL", async ({ page }) => {
 
 test("the opening shows illustrations and effects without inspection", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
+  await page.goto("/?inspector");
   await expect(page.locator(".hit")).toHaveCount(8);
   await expect(page.locator(".played .copy")).toContainText("For Me Alone");
   await expect(page.locator(".hand .copy").nth(1)).toContainText("Second Wind");
@@ -95,7 +95,7 @@ test("the opening shows illustrations and effects without inspection", async ({ 
 });
 
 test("all paintings load with editable labels and no printed card scans", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?inspector");
   await expect(page.locator(".played .rank")).toHaveText("4");
   await page.getByRole("button", { name: "Card gallery" }).click();
   const gallery = page.getByRole("combobox");

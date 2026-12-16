@@ -142,7 +142,7 @@
       </svg>Tetrad
     </h1>
     <nav>
-      <span class="local">Local table</span>
+      <a href="./" style="color:var(--gold)">Play locally</a>
       <button
         class="square"
         aria-label="Card gallery"
@@ -159,7 +159,7 @@
       </button>
     </nav>
     <section class="caption">
-      <div class="kicker">Free for all · 4 seats</div>
+      <div class="kicker">Opening inspector</div>
       <h2>{count === 4 ? "Classes revealed" : "Opening deal"}</h2>
     </section>
   </header>
