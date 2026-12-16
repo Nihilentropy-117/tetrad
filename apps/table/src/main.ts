@@ -6,4 +6,5 @@ import App from "./App.svelte";
 import "./table.css";
 import "./match.css";
 
+import "./theatre.css";
 mount(location.search === "?inspector" ? App : Match, { target: document.getElementById("app")! });

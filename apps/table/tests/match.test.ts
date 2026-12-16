@@ -45,6 +45,7 @@ for (const wild of [true, false])
       expect(r.view).toBeUndefined();
       expect(r.history).toEqual([]);
       r = h.update({ type: "ready", player: r.owner! });
+      expect(r.cues).toBeUndefined();
       expect(r.view!.players.filter((p) => p.hand)).toHaveLength(1);
     }
     function act(action: Action) {
@@ -78,6 +79,7 @@ for (const wild of [true, false])
     expect(h.send({ type: "restore", json: "{" }).type).toBe("error");
     expect(h.snapshot()).toEqual(before);
     act({ type: "drawCard", player: "p0" });
+    expect(r.cues).toEqual([{ type: "DrewCard", player: "p0" }]);
     expect(h.send({ type: "submit", action: { type: "drawCard", player: "p0" } }).type).toBe(
       "error",
     );
@@ -111,6 +113,8 @@ it("keeps a forced Scout return private across seats, retries and replay", () =>
   expect(handoff.owner).toBe("p1");
   expect(handoff.view).toBeUndefined();
   expect(handoff.history).toEqual([]);
+  expect(handoff.cues?.some((e) => e.type === "CardPlayed")).toBe(true);
+  expect(handoff.cues?.some((e) => e.private)).toBe(false);
   const r = h.update({ type: "ready", player: "p1" });
   expect(r.view!.turn.activePlayer).toBe("p0");
   expect(r.view!.players[0].hand).toBeUndefined();

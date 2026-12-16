@@ -5,6 +5,8 @@
   import { describe, label, suit } from "./history";
   import { face, title, describeCard } from "./face";
   import { stage } from "./stage";
+  import Theatre from "./Theatre.svelte";
+  let theatre: Theatre;
   import Card from "./Card.svelte";
   import Play from "./Play.svelte";
   import Decision from "./Decision.svelte";
@@ -123,6 +125,7 @@
         }
       return;
     }
+    const previous = state?.view;
     const changed = data.version !== state?.version;
     modal.close();
     panel = null;
@@ -131,6 +134,7 @@
     state = data;
     if (changed) send({ type: "save", download: false });
     await tick();
+    theatre.show(data, previous);
     if (data.view?.decision) open("decision");
     if (!data.view || data.view.phase === "finished") window.scrollTo(0, 0);
   }
@@ -189,10 +193,11 @@
   });
 </script>
 
-<main class="match" aria-busy={busy}>
+<main class="match" class:sanctum={!view} aria-busy={busy}>
   <header>
     <h1>✦ Tetrad</h1>
     <nav>
+      <Theatre bind:this={theatre} />
       {#if state}<button onclick={() => open("new")}>New match</button>{/if}
       <button onclick={() => open("files")}>Saves · {slot}</button>
     </nav>
@@ -263,7 +268,7 @@
       <a href="?inspector">Opening inspector · Gallery &amp; v1 files</a>
     </section>
   {:else if !view}
-    <section class="lobby">
+    <section class="lobby passing">
       <div class="kicker">Hands hidden</div>
       <h2>Pass to {state.name}</h2>
       <p>Only {state.name} should see the next screen.</p>
@@ -388,7 +393,7 @@
         {#each me.hand ?? [] as id (id)}
           {@const normal = specFor("playCard", id)}
           {@const anytime = specFor("anytime", id)}
-          <div class="slot">
+          <div class="slot" data-card={id}>
             <Card {id} selected={me.classId} {inspect} />
             {#if !view.decision && !choosing}
               <div>

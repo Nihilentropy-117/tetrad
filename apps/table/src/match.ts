@@ -33,6 +33,7 @@ export type Update = {
   view?: TableView;
   legal: ActionSpec[];
   history: GameEvent[];
+  cues?: GameEvent[];
   field?: { actor: string; classId?: string; copied?: string };
 };
 export type Response =
@@ -146,6 +147,7 @@ export function session() {
       if (!Number.isSafeInteger(cmd.id) || cmd.id <= last || cmd.version !== version)
         return { type: "error", code: "stale", message: "Duplicate or outdated command." };
       last = cmd.id;
+      const cursor = match?.events.length ?? 0;
       if (cmd.type === "setup" || cmd.type === "restore" || cmd.type === "rematch") {
         match =
           cmd.type === "restore"
@@ -183,6 +185,29 @@ export function session() {
         legal: [],
         history: [],
       };
+      // On handoff, only newly resolved public outcomes may cross the curtain.
+      if (cmd.type === "submit") {
+        update.cues = match.events
+          .slice(cursor)
+          .filter(
+            (e) =>
+              !e.private &&
+              [
+                "CardPlayed",
+                "AnytimeDiscard",
+                "DiceRolled",
+                "Healed",
+                "DamageDealt",
+                "DrewCard",
+                "AbilityTriggered",
+                "ClassesRevealed",
+                "GameEnded",
+                "PlayerDied",
+                "DamagePrevented",
+                "OrderReversed",
+              ].includes(e.type),
+          );
+      }
       if (viewer || !id) {
         update.view = visible(s, viewer ?? "");
         update.field = match.field;

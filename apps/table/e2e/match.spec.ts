@@ -83,11 +83,11 @@ test("restore pending dealer choice, then privately order Scout draws", async ({
   await expect(page.getByRole("heading", { name: /Return 2 cards/ })).toBeVisible();
   await expect(page.locator(".bar")).not.toContainText("End turn");
   await page
-    .locator("dialog button")
+    .locator("dialog[open] button")
     .filter({ hasText: /^[12] · / })
     .first()
     .click();
-  await page.locator("dialog button").filter({ hasText: /^2 · / }).first().click();
+  await page.locator("dialog[open] button").filter({ hasText: /^2 · / }).first().click();
   await button(page, "Earlier").last().click();
   await button(page, "Confirm choice").click();
   await button(page, "End turn").click();
