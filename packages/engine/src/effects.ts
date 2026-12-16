@@ -537,7 +537,7 @@ export const CUSTOMS: Record<string, Handler> = {
       return decision(ctx, op.actor, "fingerDiscount", "Pick a slot to steal and a card to give", {
         takeIndex: 0,
         giveCard: me.hand[0],
-      });
+      }, victim.hand.map((_, i) => i));
     }
     const c = (choice as { takeIndex: number; giveCard: string }) ?? { takeIndex: 0, giveCard: me.hand[0] };
     const idx = Math.min(Math.max(0, c.takeIndex ?? 0), victim.hand.length - 1);
@@ -573,7 +573,7 @@ export const CUSTOMS: Record<string, Handler> = {
     const inPlay = new Set(s.players.filter((p) => p.status === "active").map((p) => p.classId));
     const cls = copy && inPlay.has(copy.classId as any) ? CLASSES[copy.classId as keyof typeof CLASSES] : undefined;
     const ability = cls?.abilities[copy!.key as keyof typeof cls.abilities];
-    if (!cls || !ability) {
+    if (!cls || !ability || (cls.id === "thief" && copy?.key === "0")) {
       ctx.events.push({ type: "CopycatFizzled", player: op.actor });
       return;
     }

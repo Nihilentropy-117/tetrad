@@ -30,7 +30,14 @@ export function describeCard(id: string, selected?: string | null) {
   // Before class selection, preview the class printed on single-class cards.
   // Multi-class cards keep their common rule until a class is known.
   const eligible = Object.values(CLASSES).filter((c) => abilityKeyFor(c, def));
-  const owner = selected ? CLASSES[selected as ClassId] : eligible.length === 1 ? eligible[0] : null;
+  const owner =
+    selected === "inert"
+      ? null
+      : selected
+        ? CLASSES[selected as ClassId]
+        : eligible.length === 1
+          ? eligible[0]
+          : null;
   const key = owner && abilityKeyFor(owner, def);
   const ability = owner && key && ABILITY_TEXT[owner.id][key];
   const [name, text] = basics[kind];

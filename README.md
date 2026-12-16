@@ -2,9 +2,9 @@
 
 Tetrad combines color and number matching with eight character classes, dice combat and two ways to win. Empty your hand and survive the final interrupt, or eliminate every enemy. A Blue 1 can be a standard attack or a Warlock's Life Drain. The physical card stays the same. The player changes what it does.
 
-**Current milestone — the illustrated browser table runs through class reveal.** To play a complete match today, use the Expo web client and WebSocket server. The next milestone brings complete local matches to the illustrated table.
+**The illustrated table plays complete local games.** Share one browser between two to four players. Four players can also play in opposite-seat teams. The Expo client and WebSocket server remain available for separate devices.
 
-![The illustrated browser table showing the field, deck and seven readable cards](docs/opening.jpg)
+![Four-player team match with the illustrated hand, public field and combat history](docs/local-table.jpg)
 
 | I want to… | Start here |
 | --- | --- |
@@ -24,12 +24,12 @@ The original Word document and printed cards preserve design history. Some names
 | Workspace | `apps/table` | `apps/client` |
 | Run | `npm run table` | `npm run web -w @tetrad/client` plus the server |
 | Rules authority | Local module worker | Node WebSocket room |
-| Human seats | One operator can inspect all four seats | 2–4 active players, exactly four for teams |
-| Current endpoint | Choose all classes and inspect the reveal | Turns, decisions, combat and results |
-| Persistence | Download or restore a v1 opening | Browser rejoin token and server-side action logs |
+| Human seats | 2–4 pass-and-play seats, four for teams | 2–4 active players, exactly four for teams |
+| Current endpoint | Victory, placements and rematch | Turns, decisions, combat and results |
+| Persistence | Three autosaves, v2 match files and v1 inspector | Browser rejoin token and server-side action logs |
 | Network | No match server needed | Authoritative WebSocket server required |
 
-The shared engine accepts 2–8 players. The planned browser product supports **one to four humans**, including one human playing local computer opponents. No one-seat engine mode is needed. Offline bots, WebRTC, optional signaling, installed offline play and complete browser saves are planned work.
+The shared engine accepts 2–8 players. The planned browser product supports **one to four humans**, including one human playing local computer opponents. No one-seat engine mode is needed. Offline bots, WebRTC, optional signaling and installed offline play are planned work.
 
 ## Local preview
 
@@ -42,13 +42,15 @@ npm run table
 
 Open the Vite URL, normally [localhost:5173](http://localhost:5173). The first launch prepares art. No accounts, API keys or external art servers are needed.
 
-1. The first deal uses seed `SABLE`, four free-for-all seats and seat 4 as dealer. Each player gets seven cards. The field shows Red 4. The deck holds 79.
-2. Read the new fantasy illustrations and live effect text in place. On a narrow screen, swipe or step through the hand with the arrows. Select a card for a larger painting with live text. Open the book icon to browse all 54 faces.
-3. Choose a class. The hand updates for that class. Switch seats with the numbered buttons and repeat. Duplicate classes are legal. **View classes** shows the simultaneous reveal after the fourth choice.
-4. The opening field is a reference. It never fires its printed ability. A wild starter can still require a dealer decision in the engine. The preview stops before answering it.
-5. **New deal** accepts a seed or generates one. The circular arrow keeps the deal and clears class choices. The folder saves or loads an opening. The pulse icon shows the renderer, last worker processing time and a short sample of deck animation FPS.
+1. Choose a mode, name the seats and pick a dealer. Opposite seats share a team. Select **Deal cards**.
+2. Pass the device to the named player. **Reveal hand** lets them inspect their seven cards and choose a class. Classes reveal together. The dealer sets the starting color if the field is wild.
+3. Select a painting to inspect it. **Play** opens a separate confirmation with the required targets and colors. You can draw even with a legal play, then play any eligible card or end the turn. **Discard** uses an available Knight or Priest zero outside the normal play.
+4. Follow each handoff, even during another player's turn. A closed decision remains available under **Resolve decision**. The local game has no timer. **Combat history** shows the current player's filtered log.
+5. An empty hand can still trigger an interrupt. Free-for-all play continues for placements. A team wins together. **Rematch** keeps seats and dealer with a new seed and fresh classes.
 
-**The seat picker is a development tool.** Anyone at the device can switch seats. Anyone with the seed and config can reproduce every hand. Keep opening files and full match logs private.
+**Saves** selects the destination for subsequent autosaves. Export before overwriting a slot or clearing browser storage. Importing a compatible file replays accepted actions before replacing the game. Keep files private. Anyone with access to the browser profile or match log can reconstruct all hands. The handoff screen protects against accidental disclosure on a shared device.
+
+The **Opening inspector** link opens the original four-seat preview at `?inspector` with unrestricted seat switching, the SABLE deal, v1 files, performance metrics and the 54-face gallery. It runs independently of your match.
 
 ### Build and serve
 
@@ -120,7 +122,7 @@ npm run typecheck --prefix auto_battler
 | Rules | [Engine entry points](packages/engine/src/index.ts), [types](packages/engine/src/types.ts), [deck](packages/engine/src/cards.ts), [state](packages/engine/src/state.ts), [RNG](packages/engine/src/rng.ts) |
 | Resolution | [Action handling and operation stack](packages/engine/src/engine.ts), [combat](packages/engine/src/combat.ts), [effects](packages/engine/src/effects.ts), [classes](packages/engine/src/classes/index.ts) |
 | Per-player output | [Legal action hints](packages/engine/src/legality.ts), [redacted views and events](packages/engine/src/redact.ts) |
-| Illustrated table | [Shell](apps/table/src/App.svelte), [worker](apps/table/src/engine.worker.ts), [opening session](apps/table/src/session.ts), [card component](apps/table/src/Card.svelte), [deck renderer](apps/table/src/stage.ts) |
+| Illustrated table | [Match](apps/table/src/Match.svelte), [worker](apps/table/src/match.worker.ts), [session](apps/table/src/match.ts), [opening inspector](apps/table/src/App.svelte), [card component](apps/table/src/Card.svelte), [deck renderer](apps/table/src/stage.ts) |
 | Card copy | [Class descriptions](packages/engine/src/abilityText.ts) shared by both clients, [browser face selection](apps/table/src/face.ts), [Expo display helpers](apps/client/src/types.ts) |
 | Existing multiplayer | [Room authority](packages/server/src/room.ts), [wire types](packages/server/src/protocol.ts), [socket routing](packages/server/src/server.ts), [Expo store](apps/client/src/store.tsx), [play sheet](apps/client/src/PlaySheet.tsx) |
 
@@ -130,17 +132,22 @@ npm run typecheck --prefix auto_battler
 2. `legalActions(state, viewer)` describes available inputs. `applyAction(state, action)` validates the command and returns a new state and events on success, or a rule error. Commit only accepted actions.
 3. The serializable operation stack resolves effects. A pending decision can belong to someone other than the turn owner. Resume with its exact ID, owner and choice. The server applies the recorded default after 45 seconds unless configured otherwise.
 4. Project each view through `redact`, `eventsFor` and `legalActions`. Keep the full state, RNG and private action history with the authority. Render events in order without using animation timing to decide a result.
-5. Today the opening worker replays class choices and returns a view. The WebSocket room already handles full actions, versioned updates, prompts and deadlines. Phase 2 brings that behavior to the worker.
+5. The match worker retains state and checks command IDs, versions and seat ownership. During handoff it withholds views and events until the next player reveals. Explicit save requests serialize the log separately.
 
 ### Saved data
 
 | Format | Contents | Limits |
 | --- | --- | --- |
 | Opening JSON v1 | Version, seed, fixed four-seat config, up to four accepted class choices | UI size limit 16 KiB. Seed uses 1–48 ASCII letters, digits, underscores or hyphens. The current parser compares the serialized config exactly. Use exported files. |
-| Server JSONL | Header with seed and config, then one accepted action per line, including default decisions | Best-effort append. Reconstruct with a compatible engine. These logs cannot restore a running room by themselves. |
+| Local match JSON v2 | Rules revision, config, seed, actions and corruption checksum | 4 MiB and 25,000 actions on import. The checksum detects edits but provides no authentication. |
+| Server JSONL | Header with seed and config, then one accepted action per line, including default decisions | Best-effort append. Local import supports logs compatible with the local configuration, seat order and action validation. These logs cannot restore a running room by themselves. |
 | Resume token | Seat identity for reconnecting to a live room | A server restart loses in-memory rooms. Avoid sharing tokens. |
 
 The v1 loader replays a candidate before replacing the current opening. Preserve that behavior for future save formats. See [replay tests](packages/engine/tests/fuzz.test.ts).
+
+### Developer sandbox
+
+Run `node --import tsx apps/table/scripts/sandbox.ts SABLE` from the root. This isolated terminal session reveals every hand. Use `class p0 knight` through seat p3 to begin. Inspect `state` or `legal p0`. Use `step {"type":"drawCard","player":"p0"}` for one engine action, `rewind` to undo one command and `fixture` to print a reproducible command list. The sandbox also supports scripted dice, HP, physical card transfers and forced turn changes. These direct edits bypass normal gameplay and produce no loadable match save.
 
 ## Verification
 

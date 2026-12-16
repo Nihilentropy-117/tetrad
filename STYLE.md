@@ -2,7 +2,7 @@
 
 **A player should be able to read the field, compare cards and choose an action at normal browser zoom.** Keep illustrations separate from typography. Set the effect as live text. Give the table the weight of a physical game with deep green felt, thin brass edges and a restrained celestial motif.
 
-This is the reference for `apps/table`. The opening below is implemented. Sections marked **planned** describe work for later phases. The Expo client is a useful interaction reference. Keep its existing matches working while building the illustrated table.
+This is the reference for `apps/table`. The opening below lives in the separate inspector. Sections marked **planned** describe work for later phases. The Expo client is a useful interaction reference. Keep its existing matches working while building the illustrated table.
 
 ![Opening deal at 1280 by 800](docs/opening.jpg)
 
@@ -102,7 +102,7 @@ The browser uses [54 text-free paintings](Art/Illustrations) in WebP format. The
 5. Open the book in the header. Check all 54 illustrations with the selector or arrow controls. Check a real deal at desktop and phone widths. Selecting an in-hand card should retain the player's class-specific interpretation. Opening field and gallery cards use neutral previews.
 6. These original AI-generated game illustrations were prepared for Tetrad as six sets of nine, separated into individual paintings and encoded as WebP. Future external assets need creator, source, license, modifications and credit information. Package required notices locally. No runtime dependency on an art CDN.
 
-## Layout and controls
+## Opening inspector layout and controls
 
 - **Desktop.** A 74 px header holds the brand, phase and tools. Center the deck beside the wider field. Show the seat and hand count above the cards. The 78 px footer groups seat selection, primary action and deal controls. The opening hand fits seven at 1280 × 800 with the reference seed.
 - **Hand.** Desktop cards range from 164 to 228 px wide. Use 12 px gaps and 16 px scroll padding. Cards share row height and wrap text naturally. The game has no hand limit. Measure overflow from the rendered row and retest after a resize, class selection, draw or swap.
@@ -111,7 +111,11 @@ The browser uses [54 text-free paintings](Art/Illustrations) in WebP format. The
 - **Navigation.** Swipe, horizontal scrolling and step buttons reach every card. Disable the appropriate arrow at either end. Restore keyboard focus after inspection. Keep selected cards in view without snapping the hand to its start on every event.
 - **Dialogs.** Keep the current 430 px maximum for short dialogs. Use a larger dedicated layout for multi-card ordering or target allocation. Keep close and cancel distinct from committing a game action.
 
-### Planned match controls
+## Local match controls
+
+![Live team table at 1366 CSS pixels wide](docs/local-table.jpg)
+
+The match uses a roster above the public field and an action bar above the private hand. Gold outlines mark the turn owner. The bar names the controller, including stolen turns. Class portraits reuse crops from the text-free paintings. Preserve the text labels when changing portraits. Narrow layouts wrap seats into pairs and collapse recent events to one line with access to the complete log.
 
 Show turn direction, controlling player, active color, field rank, opposing hand counts, HP, effects and available actions at a glance. Distinguish a stolen turn from a normal turn. Keep status details accessible without covering the hand.
 

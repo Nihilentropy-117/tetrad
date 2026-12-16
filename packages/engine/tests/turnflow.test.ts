@@ -116,3 +116,20 @@ describe("turn flow", () => {
     assertConservation(s);
   });
 });
+
+it("advances a continuing FFA after an anytime last card", () => {
+  let s = setup(["knight", "zerker", "zerker"], { hands: { p0: ["blue-0-a"] } });
+  s = act(s, { type: "anytime", player: "p0", card: "blue-0-a", extra: { targets: ["p1"] } });
+  expect(s.phase).toBe("playing");
+  expect(s.placements).toEqual(["p0"]);
+  expect(s.turn.activePlayer).toBe("p1");
+  assertConservation(s);
+});
+
+it("uses the next enemy for a class rally without a target spec", () => {
+  let s = setup(["zerker", "zerker"], { hands: { p0: ["red-rally-a", "blue-5-a"] } });
+  s = play(s, "p0", "red-rally-a");
+  expect(hand(s, "p1")).toHaveLength(9);
+  expect(hp(s, "p1")).toBeLessThan(110);
+  assertConservation(s);
+});

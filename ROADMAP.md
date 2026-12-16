@@ -1,6 +1,6 @@
 # Tetrad browser roadmap
 
-The next milestone is a complete local match on the illustrated table. The
+The illustrated table supports local play. The next milestone is interaction coverage. The
 engine already implements the deck, eight classes, legal actions, pending
 decisions, redaction and seeded resolution. Keep those rules in one place.
 `DESIGN.md` governs rulings. Compare the new table against the Expo client
@@ -16,7 +16,7 @@ and existing WebSocket server while they remain available for full games.
 | 6 · Presentation | Animation, effects, sound, touch and keyboard polish | Replay a busy four-player turn with effects enabled, reduced and skipped. End on identical state with readable hands at every quality level. |
 | 7 · Release | Installable offline client, tutorial, saves, rules and deployment | Install, disconnect, resume a match and finish it. Verify Chromium, Firefox and Safari, touch devices and a fresh Docker install. |
 
-## 2 · Build the local match in three increments
+## 2 · Local match architecture
 
 1. Replace the opening-only worker session with a match session. Feed every
    command through the existing engine. Return the active seat's redacted

@@ -52,7 +52,8 @@ export function legalActions(s: GameState, playerId: PlayerId): ActionSpec[] {
       card: c,
       needs: {
         targets: ability?.targets,
-        attackTarget: !!ability && (ability.spec.attack === "grant" || ability.spec.attack === "retain"),
+        attackTarget: !!ability && def.kind !== "stun" && def.kind !== "counter" &&
+          (def.kind !== "rally" || ability.spec.rallyAttackTo === "free") && (ability.spec.attack === "grant" || ability.spec.attack === "retain"),
         chosenColor: isWild(def),
         extra: !matches && chameleon ? "declaredColor" : ability?.spec.extra,
         declareColors,
