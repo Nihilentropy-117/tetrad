@@ -145,6 +145,8 @@ Start coverage with each Phase 2 change. Use this phase to close the gaps. Keep 
 
 ## Phase 6 · Presentation, sound and performance
 
+**First presentation pass shipped ahead of schedule.** See [Theatre](apps/table/src/Theatre.svelte), [particles](apps/table/src/sparks.ts) and [score](apps/table/src/score.ts). Only accepted public events feed the effects. Local play now includes moving cards, class sigils, landed dice, HP feedback, victory sparks and an original synthesized soundtrack. Try two Zerkers with seed `spell19` and play Red 3. The items below cover the broader release targets, including the remaining cue types and performance checks.
+
 - [ ] Follow [STYLE.md](STYLE.md). Keep the illustrated faces and hand readable throughout. Establish a small reference set for colors, class motifs, portraits, table materials, motion, target highlights and UI states before producing a large asset set.
 - [ ] Build an ordered presentation queue from accepted events. Allow skip, fast-forward, reduced motion, reconnect and replay without changing the authoritative outcome. Never roll dice in the renderer.
 - [ ] Animate deal, draw, play, shuffle, targeting, class reveal, dice, saves, HP changes, status application and expiration, interrupt, elimination, revival and victory. Develop eight class signatures and distinct ultimate sequences. Reserve elaborate effects for important actions.

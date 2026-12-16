@@ -129,7 +129,9 @@ During local handoff, remove the outgoing private hand and log from the UI. Show
 
 **Edge quality checks.** Look at the actual browser at 100% zoom at 1× and 2× device density. Check the top corners, parallel inset lines, small numerals and gold star points. Keep live text at its final size. Avoid fractional rotations, whole-hand scaling and repeated bitmap resampling. If a future flight animation tilts a card, sample a high-resolution texture, filter minification, check intermediate frames and settle on an upright face. Compare GPU and fallback captures before accepting the change.
 
-**Planned effects.** Order motion by engine event. Start with draw, shuffle, play, targets, dice, saves, damage, healing, prevention and expiration. Add larger class-specific effects after the interactions work. A thrown die lands on the logged result. Skipping or accelerating presentation must preserve all decisions, event order and the final state.
+**Local presentation.** Keep labels upright at rest. Card flights and dice use CSS perspective with a separate back face. Use the handoff area for public impacts. Keep the next seat name and reveal button clear. The deck renderer sleeps between updates. A separate particle layer runs at a lower idle cadence and stops when motion is reduced or the tab is hidden. Use the music button for independent ambience and effects gain. The score uses Web Audio with no external samples.
+
+**Remaining effects.** Order motion by engine event. Start with draw, shuffle, play, targets, dice, saves, damage, healing, prevention and expiration. Add larger class-specific effects after the interactions work. A thrown die lands on the logged result. Skipping or accelerating presentation must preserve all decisions, event order and the final state.
 
 | Class | Motion and sound direction |
 | --- | --- |

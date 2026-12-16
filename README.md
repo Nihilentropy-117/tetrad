@@ -4,7 +4,7 @@ Tetrad combines color and number matching with eight character classes, dice com
 
 **The illustrated table plays complete local games.** Share one browser between two to four players. Four players can also play in opposite-seat teams. The Expo client and WebSocket server remain available for separate devices.
 
-![Four-player team match with the illustrated hand, public field and combat history](docs/local-table.jpg)
+![Local match with the illustrated hand, public field and combat history](docs/local-table.jpg)
 
 | I want to… | Start here |
 | --- | --- |
@@ -47,6 +47,12 @@ Open the Vite URL, normally [localhost:5173](http://localhost:5173). The first l
 3. Select a painting to inspect it. **Play** opens a separate confirmation with the required targets and colors. You can draw even with a legal play, then play any eligible card or end the turn. **Discard** uses an available Knight or Priest zero outside the normal play.
 4. Follow each handoff, even during another player's turn. A closed decision remains available under **Resolve decision**. The local game has no timer. **Combat history** shows the current player's filtered log.
 5. An empty hand can still trigger an interrupt. Free-for-all play continues for placements. A team wins together. **Rematch** keeps seats and dealer with a new seed and fresh classes.
+
+**Sound and motion.** The music button opens independent ambience and effects levels, mute and a reduced-motion switch. The browser remembers these settings. Sound starts with your first button press. A hidden tab pauses the score. The game uses the device's reduced-motion preference automatically.
+
+The table deals and flips cards in perspective. A public play can cross the handoff curtain with its class emblem, impact and dice. The first six dice of the first roll appear on the table. Open **Combat history** for the complete sequence, modifiers and totals. You can reveal the next hand immediately to skip the effect.
+
+![Frenzy resolves during a private handoff](docs/frenzy.jpg)
 
 **Saves** selects the destination for subsequent autosaves. Export before overwriting a slot or clearing browser storage. Importing a compatible file replays accepted actions before replacing the game. Keep files private. Anyone with access to the browser profile or match log can reconstruct all hands. The handoff screen protects against accidental disclosure on a shared device.
 
